@@ -1,5 +1,5 @@
-# Flying Pikmin
+# Flying Pikids
 
-Chubby Pikmin plush slingshot game — fling Pikmin at Bulborbs across 50 levels.
+Chubby Pikid plush slingshot game — fling Pikids at Bulborbs across 50 levels.
 
-Play it live: https://ckeisc.github.io/flying-pikmin/
+Play it live: https://ckeisc.github.io/flying-pikids/

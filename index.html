@@ -4,13 +4,11 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light dark"/>
-<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
-
-
-<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
-<link rel="manifest" href="assets/manifest.webmanifest">
-<title>Flying Pikmin</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"/>
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png"/>
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png"/>
+<link rel="manifest" href="assets/manifest.webmanifest"/>
+<title>Flying Pikids</title>
 <script>/* matter-js 0.19.0 (MIT) — inlined so the POC runs with no network dependency */
 /*!
  * matter-js 0.19.0 by @liabru
@@ -79,7 +77,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 .lvl-drop-list.open{display:grid}
 .lvl-drop-item{height:40px;padding:0;border:0;border-radius:9px;background:rgba(255,255,255,.07);color:#fff;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .lvl-drop-item.active{background:#fff;color:#241c10}
-/* Pikmin gallery in the info pane: one card per roster Pikmin */
+/* Pikid gallery in the info pane: one card per roster Pikid */
 .pik-gallery{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .pik-card{margin:0;flex:1 1 0;min-width:62px;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:7px 2px 5px;text-align:center}
 .pik-card svg{width:38px;height:54px;display:block;margin:0 auto}
@@ -134,7 +132,7 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:36px}
 </head>
 <body>
 <div id="stage">
-  <canvas id="game" aria-label="Plush Sprout playable level canvas"></canvas>
+  <canvas id="game" aria-label="Flying Pikids playable level canvas"></canvas>
 </div>
 <div id="ui">
   <div class="overlay" id="overlay">
@@ -178,8 +176,8 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:36px}
       <span><i class="sw" style="background:#8d8d90"></i> Stone — heavy, very tough</span>
       <span><i class="sw" style="background:#a5713d;border-radius:50%"></i> Boulder / ball — rolls</span>
     </div>
-    <h3 style="margin-top:12px">Pikmin gallery</h3>
-    <div class="pik-gallery" id="pikGallery" aria-label="Pikmin gallery"></div>
+    <h3 style="margin-top:12px">Pikid gallery</h3>
+    <div class="pik-gallery" id="pikGallery" aria-label="Pikid gallery"></div>
     <p class="muted" id="lvlSource" style="margin-top:10px"></p>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
       <div class="queue" id="birdQueue" aria-label="Bird queue"></div>
@@ -230,7 +228,7 @@ var W = 1280, H = 640, GROUND_Y = 560;
 /* Slingshot shifted well in from the left edge (x 258 of 1280, was 118):
    a full 115px pull-back lands at x 143 — still comfortably on screen,
    with empty ground to the left of the slingshot to pull into. */
-var ANCHOR = {x: 258, y: GROUND_Y - 150}; /* suspended rest height: the UFO hangs the loaded Pikmin well clear of the ground (was GROUND_Y-92) */
+var ANCHOR = {x: 258, y: GROUND_Y - 150}; /* suspended rest height: the UFO hangs the loaded Pikid well clear of the ground (was GROUND_Y-92) */
 /* Pannable world window: ground and background extend past the level on
    both sides; the camera may roam EXT_L..EXT_R and no further, so the
    slingshot and the fort both stay reachable and the view never pans
@@ -283,7 +281,7 @@ function resize(){
    for the session: iOS Safari has no lock API at all, and Chrome/Android
    rejects the lock outside fullscreen, so the first tap often cannot win.
    Layer 2 (the iOS path): the body.forcerot CSS rotates #stage + UI as one
-   unit. No rotate prompt is ever shown to the player (Joe: removed
+   unit. No rotate prompt is ever shown to the player (removed
    entirely) — the game simply presents itself in landscape. */
 var lockDone=false;
 function lockSucceeded(){ lockDone=true; }
@@ -353,10 +351,10 @@ function ballU(cx,base,rU,mat){ return Ball(cx*U, GROUND_Y-(base+rU)*U, Math.max
    K Rock (the heavy breaker: it crushes stone on impact, and a
    tap drops it straight down at its current speed to crush
    whatever is below).
-   REBALANCED QUEUES (Joe, 2026-12-05): the researched Angry
+   REBALANCED QUEUES (2026-12-05): the researched Angry
    Birds queues remain the base — same levels, same queue order
    and lengths except where a Rock finisher is appended — but
-   the species mix is rebalanced so every Pikmin is seen
+   the species mix is rebalanced so every Pikid is seen
    regularly across the game instead of long all-Red runs.
    Totals across the 50 levels: Red 35, Yellow 52, Blue 47,
    Purple 27, White 23, Rock 37 (was Red 68, Yellow 50, Blue 38,
@@ -374,7 +372,7 @@ function queueLetters(L){
 
 var LEVELS = [
  { id:'1-1', name:'The First Fort', q:'RRR', target:32000, pigsLabel:'1 Small', hw:'15 × 20', feat:'Single small fort',
-   desc:'THE iconic first fort, replicated from Joe’s screenshot of the original Angry Birds 1-1: flat grass ground, the wooden tower on the right side of the level (x 68–88, W≈20, H≈15). A low wooden ground platform with a short post stub at each end; two tall vertical wood posts on the platform carry a long horizontal wood beam, forming the lower chamber. Inside the chamber a small wood block sits on the platform with two vertical glass panes standing on it, capped by a short wood beam; a second long horizontal wood beam spans the posts above. Then a narrower upper chamber — two vertical wood posts and a horizontal top beam — with the single Small Bulborb sitting on a small wood platform inside it, and a short vertical wood post sticking up from the very top beam, just left of centre. Every block rests flush on the one below and the Bulborb spawns fully supported with ~0.85 units of clear headroom, so the fort does not move on its own and the enemy cannot die on level start. The tutorial shot: into the left post so the stack folds onto the Bulborb.',
+   desc:'THE iconic first fort, replicated from a screenshot of the original Angry Birds 1-1: flat grass ground, the wooden tower on the right side of the level (x 68–88, W≈20, H≈15). A low wooden ground platform with a short post stub at each end; two tall vertical wood posts on the platform carry a long horizontal wood beam, forming the lower chamber. Inside the chamber a small wood block sits on the platform with two vertical glass panes standing on it, capped by a short wood beam; a second long horizontal wood beam spans the posts above. Then a narrower upper chamber — two vertical wood posts and a horizontal top beam — with the single Small Bulborb sitting on a small wood platform inside it, and a short vertical wood post sticking up from the very top beam, just left of centre. Every block rests flush on the one below and the Bulborb spawns fully supported with ~0.85 units of clear headroom, so the fort does not move on its own and the enemy cannot die on level start. The tutorial shot: into the left post so the stack folds onto the Bulborb.',
    build:function(){ return [
      bU('wood',78,0,20,1.0),
      bU('wood',68.9,1.0,1.3,1.4), bU('wood',87.1,1.0,1.3,1.4),
@@ -464,7 +462,7 @@ var LEVELS = [
      pU(75,0,'S')
    ];}},
  { id:'1-10', name:'Blues’ Debut', q:'BBBBB', target:55000, pigsLabel:'2 (1 Small + 1 Large)', hw:'10 × 33', feat:'Two stone/glass houses',
-   desc:'A Blue showcase — tap mid-flight to split each Blue Pikmin into three identical Drops. Two stone houses with glass roofs (x≈62–95): a Dwarf Bulborb in the nearer house, a Large Bulborb in the farther one, and a diagonal glass bar resting between them. (3★ target: AngryBirdsNest figure; the Wiki’s 32,000 conflicts — see research notes.)',
+   desc:'A Blue showcase — tap mid-flight to split each Blue Pikid into three identical Drops. Two stone houses with glass roofs (x≈62–95): a Dwarf Bulborb in the nearer house, a Large Bulborb in the farther one, and a diagonal glass bar resting between them. (3★ target: AngryBirdsNest figure; the Wiki’s 32,000 conflicts — see research notes.)',
    build:function(){ return [
      bU('stone',68,0,12,1), bU('stone',63.5,1,1.3,5), bU('stone',72.5,1,1.3,5), pU(68,1,'S'), bU('glass',68,6,12,1), bU('glass',68,7,4,2),
      bU('stone',86,0,14,1), bU('stone',80,1,1.3,6.5), bU('stone',92,1,1.3,6.5), pU(86,1,'L'), bU('glass',86,7.5,14,1), bU('glass',86,8.5,5,2),
@@ -491,7 +489,7 @@ var LEVELS = [
      pU(75,1.5,'S'), pU(86,6.5,'S'), pU(75,6.5,'S')
    ];}},
  { id:'1-14', name:'Boulder Backdrop', q:'RBRYK', target:70000, pigsLabel:'9 — Small + Medium row', hw:'12 × 40', feat:'Boulder pyramid over a pig row',
-   desc:'A pyramid of stone boulders stacked on a wide stone slab held up by two stone posts and a single glass brick, with a row of nine Bulborbs (Small and Medium) standing underneath. Break the glass brick and the whole pyramid comes down on the row. A Rock Pikmin brings up the rear of the queue — the heavy breaker, in case the pyramid needs a direct hit.',
+   desc:'A pyramid of stone boulders stacked on a wide stone slab held up by two stone posts and a single glass brick, with a row of nine Bulborbs (Small and Medium) standing underneath. Break the glass brick and the whole pyramid comes down on the row. A Rock Pikid brings up the rear of the queue — the heavy breaker, in case the pyramid needs a direct hit.',
    build:function(){ return [
      bU('stone',53.5,0,1.6,5.6), bU('glass',73.55,0,1.3,5.6), bU('stone',96.5,0,1.6,5.6), bU('stone',75,5.6,44,1),
      ballU(68,6.6,2,'stone'), ballU(75,6.6,2,'stone'), ballU(82,6.6,2,'stone'), ballU(71.5,8.54,2,'stone'), ballU(78.5,8.54,2,'stone'), ballU(75,11.84,2,'stone'),
@@ -538,7 +536,7 @@ var LEVELS = [
      pU(60,0,'S'), pU(94,0,'S')
    ];}},
  { id:'1-21', name:'Tuku Castle', q:'BRYBRYYYK', target:75000, pigsLabel:'3 (2 Small + 1 Corporal)', hw:'16 × 43', feat:'Castle — Corporal boss',
-   desc:'End of Theme 1: a large castle (x≈55–98, H≈16) — wood/glass towers left and right, a taller stone tower in the centre. A Bulborb at ground level in each bay, and the helmeted Corporal Bulborb holds the centre. Nine Pikmin in the queue: Blue, Red, Yellow, Blue, Red, three Yellows, and a Rock finisher for the stone centre tower.',
+   desc:'End of Theme 1: a large castle (x≈55–98, H≈16) — wood/glass towers left and right, a taller stone tower in the centre. A Bulborb at ground level in each bay, and the helmeted Corporal Bulborb holds the centre. Nine Pikid in the queue: Blue, Red, Yellow, Blue, Red, three Yellows, and a Rock finisher for the stone centre tower.',
    build:function(){ return [
      bU('wood',59,0,1.3,9), bU('wood',67,0,1.3,9), bU('glass',63,9,12,1), bU('stone',74,0,1.3,12), bU('stone',82,0,1.3,12), bU('stone',78,12,12,1),
      bU('wood',89,0,1.3,9), bU('wood',97,0,1.3,9), bU('glass',93,9,12,1),
@@ -579,14 +577,14 @@ var LEVELS = [
      bU('stone',93,4,8,1.5,0.5), ballU(91,4.6,1.8,'stone'), ballU(95,6.8,1.8,'stone'), bU('glass',97.5,0,1,9)
    ];}},
  { id:'2-5', name:'Rock Castle', q:'LLLLK', target:80000, pigsLabel:'4', hw:'12 × 43', feat:'Three all-stone towers',
-   desc:'Bomb arrives — the heavy Purple Pikmin, who explodes on tap or on a hard impact. Three fortified stone towers, all stone brick: one Bulborb in each outer tower, two in the rickety centre tower. A Rock Pikmin closes the queue: tap mid-flight and it drops straight down to crush the stonework.',
+   desc:'Bomb arrives — the heavy Purple Pikid, who explodes on tap or on a hard impact. Three fortified stone towers, all stone brick: one Bulborb in each outer tower, two in the rickety centre tower. A Rock Pikid closes the queue: tap mid-flight and it drops straight down to crush the stonework.',
    build:function(){ return [
      bU('stone',59.5,0,1.3,6.5), bU('stone',68.5,0,1.3,6.5), bU('stone',64,6.5,12,1), bU('stone',61,7.5,2,1.5), bU('stone',67,7.5,2,1.5), pU(64,0,'S'),
      bU('stone',72,0,1.3,6.5), bU('stone',81,0,1.3,6.5), bU('stone',76.5,6.5,12,1), bU('stone',73.5,7.5,2,1.5), bU('stone',79.5,7.5,2,1.5), pU(74.4,0,'S'), pU(78.5,0,'S'),
      bU('stone',84.5,0,1.3,6.5), bU('stone',93.5,0,1.3,6.5), bU('stone',89,6.5,12,1), bU('stone',86,7.5,2,1.5), bU('stone',92,7.5,2,1.5), pU(89,0,'S')
    ];}},
  { id:'2-6', name:'Rickety Tower', q:'LLLK', target:62000, pigsLabel:'4', hw:'14 × 40', feat:'Stone wall + rickety wood tower',
-   desc:'One Bulborb at ground level behind a stone wall; to the right a rickety three-storey wood tower — two Bulborbs on its second floor, one in the chamber on top, and a boulder beside the chamber. A Rock Pikmin finishes the queue for the stone wall.',
+   desc:'One Bulborb at ground level behind a stone wall; to the right a rickety three-storey wood tower — two Bulborbs on its second floor, one in the chamber on top, and a boulder beside the chamber. A Rock Pikid finishes the queue for the stone wall.',
    build:function(){ return [
      bU('stone',58,0,2,5), pU(62.5,0,'S'),
      bU('wood',75,0,1.3,5.5), bU('wood',89,0,1.3,5.5), bU('wood',82,5.5,18,1),
@@ -623,7 +621,7 @@ var LEVELS = [
      bU('stone',72.5,0,3,2), bU('stone',79.5,0,3,2), pU(76,0,'S')
    ];}},
  { id:'2-11', name:'Glass Cluster', q:'LLLLK', target:69000, pigsLabel:'3', hw:'13 × 43', feat:'Glass chambers on a stone bridge',
-   desc:'Two stone posts carry a long stone bridge; on it sit two glass chambers with a Bulborb each, and the third Bulborb waits underneath the bridge. A Rock Pikmin finishes the queue for the stone bridge.',
+   desc:'Two stone posts carry a long stone bridge; on it sit two glass chambers with a Bulborb each, and the third Bulborb waits underneath the bridge. A Rock Pikid finishes the queue for the stone bridge.',
    build:function(){ return [
      bU('stone',58,0,1.3,6), bU('stone',94,0,1.3,6), bU('stone',76,6,38,1),
      bU('glass',68,7,1.3,4.6), bU('glass',74,7,1.3,4.6), bU('glass',71,11.6,9,1), pU(71,7,'S'),
@@ -639,14 +637,14 @@ var LEVELS = [
      pU(74,0,'S'), pU(78,0,'S')
    ];}},
  { id:'2-13', name:'Four Compartments', q:'YLLLK', target:70000, pigsLabel:'4', hw:'13 × 35', feat:'Four-compartment tower',
-   desc:'One rickety tower, half stone and half wood, with four ground-floor compartments in a row — a Bulborb in each. A Rock Pikmin finishes the queue for the stone half of the tower.',
+   desc:'One rickety tower, half stone and half wood, with four ground-floor compartments in a row — a Bulborb in each. A Rock Pikid finishes the queue for the stone half of the tower.',
    build:function(){ return [
      bU('wood',62,0,1.3,11), bU('stone',70,0,1.3,11), bU('stone',78,0,1.3,11), bU('stone',86,0,1.3,11), bU('wood',94,0,1.3,11),
      bU('wood',69.7,5.5,15.4,1), bU('stone',86.3,5.5,15.4,1), bU('wood',69.7,11,15.4,1), bU('stone',86.3,11,15.4,1),
      pU(66,0,'S'), pU(74,0,'S'), pU(82,0,'S'), pU(90,0,'S')
    ];}},
  { id:'2-14', name:'The Train', q:'WWWW', target:50000, pigsLabel:'4', hw:'8 × 53', feat:'Train — Matilda’s egg drop',
-   desc:'Matilda arrives — the White Pikmin, who drops an egg bomb when you tap mid-flight. A train: a caboose with a Bulborb, a car full of melons, an engine with a Bulborb, and a second car beyond the dip carrying two more.',
+   desc:'Matilda arrives — the White Pikid, who drops an egg bomb when you tap mid-flight. A train: a caboose with a Bulborb, a car full of melons, an engine with a Bulborb, and a second car beyond the dip carrying two more.',
    build:function(){ return [
      ballU(52,0,1,'wood'), ballU(60,0,1,'wood'), bU('wood',56,2,14,1), bU('wood',51,3,1.3,4.2), bU('wood',61,3,1.3,4.2), bU('wood',56,7.2,12,1), pU(56,3,'S'),
      bU('wood',66,0,1.3,2), bU('wood',74,0,1.3,2), bU('wood',70,2,10,1), ballU(68,3,1.1,'wood'), ballU(71,3,1.1,'wood'), ballU(74,3,1.1,'wood'),
@@ -740,14 +738,14 @@ var LEVELS = [
      pU(61,0,'S'), pU(78,0,'S'), pU(90,4,'S'), pU(97,0,'S')
    ];}},
  { id:'3-5', name:'TNT Keep', q:'RWRK', target:89000, pigsLabel:'5 (incl. 1 Medium)', hw:'12 × 35', feat:'TNT inside a stone-ringed fort',
-   desc:'A wood fort ringed with stone, TNT crates packed inside: Bulborbs in the walls — the Medium Bulborb at the centre — and one in the roof. Breach the top and set off the TNT. A Rock Pikmin finishes the queue to smash through the stone ring.',
+   desc:'A wood fort ringed with stone, TNT crates packed inside: Bulborbs in the walls — the Medium Bulborb at the centre — and one in the roof. Breach the top and set off the TNT. A Rock Pikid finishes the queue to smash through the stone ring.',
    build:function(){ return [
      bU('stone',65,0,1.6,11), bU('stone',89,0,1.6,11), bU('wood',71,0,1.3,6), bU('wood',83,0,1.3,6), bU('wood',77,6,16,1), bU('stone',77,11,28,1),
      bU('tnt',73,0,2.6,2.6), bU('tnt',81,0,2.6,2.6),
      pU(68,0,'S'), pU(77,0,'M'), pU(85.6,0,'S'), pU(77,7,'S'), pU(77,12,'S')
    ];}},
  { id:'3-6', name:'Tank Row', q:'YWYK', target:60000, pigsLabel:'9 (1 Large + 8 Small)', hw:'9 × 48', feat:'Stone tanks on wheels, pig row',
-   desc:'Two stone tanks on wheels — the left one holds the Large Bulborb — then a long row of eight Dwarf Bulborbs on the ground. A dashing Chuck rolls straight along the row. A Rock Pikmin finishes the queue for the stone tanks.',
+   desc:'Two stone tanks on wheels — the left one holds the Large Bulborb — then a long row of eight Dwarf Bulborbs on the ground. A dashing Chuck rolls straight along the row. A Rock Pikid finishes the queue for the stone tanks.',
    build:function(){ return [
      bU('stone',45,0,1.3,7), bU('stone',55,0,1.3,7), bU('stone',50,7,13,1), ballU(43,0,1.1,'wood'), ballU(57,0,1.1,'wood'), pU(50,0,'L'),
      bU('stone',59,0,1.3,7), bU('stone',69,0,1.3,7), bU('stone',64,7,13,1),
@@ -763,7 +761,7 @@ var LEVELS = [
      bU('tnt',84.5,0,2.6,2.6), pU(97.2,0,'L')
    ];}},
  { id:'3-8', name:'The Fiftieth', q:'LYWLK', target:75000, pigsLabel:'5 (incl. 1 Large)', hw:'19 × 38', feat:'TNT tower — level 50',
-    desc:'The fiftieth level: a tall stone/wood tower with three TNT crates inside it and five Bulborbs spaced through its storeys, the Large Bulborb on the ground floor. A Rock Pikmin finishes the queue — the heavy breaker for the stone tower.',
+    desc:'The fiftieth level: a tall stone/wood tower with three TNT crates inside it and five Bulborbs spaced through its storeys, the Large Bulborb on the ground floor. A Rock Pikid finishes the queue — the heavy breaker for the stone tower.',
     build:function(){ return [
       bU('stone',68,0,1.3,18.2), bU('stone',90,0,1.3,18.2),
       bU('wood',79,6.4,26,1), bU('stone',79,11.6,26,1), bU('wood',79,18.2,24,1),
@@ -783,7 +781,7 @@ var panning=false, dragMode=null, activePtr=null, panStartLX=0, panStartTarget=0
 var particles=[], completed={};
 var soundOn=true, actx=null;
 var birdSpawnT=0;
-var birdTypes=[], birdUp=0; /* the level's Pikmin queue as PIKMIN_TYPES keys, in launch order; birdUp = index of the next type to load */
+var birdTypes=[], birdUp=0; /* the level's Pikid queue as PIKID_TYPES keys, in launch order; birdUp = index of the next type to load */
 var extraBirds=[]; /* split Blues and dropped eggs: extra flying bodies with no turn of their own, watched by watchExtra */
 var pendingBooms=[]; /* explosions queued from collision events / abilities, detonated in the main loop (a safe point, outside Engine.update) */
 var flightSeq=0; /* incremented on every launch and manual bird removal, so a stale afterLaunch watcher can never remove a later bird */
@@ -854,7 +852,7 @@ function makePig(def){
 function makeBall(def){
   var isStone=def.mat==='stone';
   /* Stone balls are BOULDERS, and boulders are INDESTRUCTIBLE
-     (Joe, 2026-12-05): hp is Infinity here as a backstop, and
+     (2026-12-05): hp is Infinity here as a backstop, and
      both damage paths (the impact branch of bindCollisions and
      explodeAt) skip stone balls entirely — no HP loss, no
      shattering, ever, no matter what hits them: a direct Red,
@@ -873,9 +871,9 @@ function makeBall(def){
   b.plugin={kind:'ball',mat:def.mat,r:def.r,hp:isStone?Infinity:120,maxHp:isStone?Infinity:120};
   return b;
 }
-/* Pikmin flight types (the report's bird types, as Pikmin):
+/* Pikid flight types (the report's bird types, as Pikid):
    red = Red (all-round), blue = Blues (light, shatters glass,
-   tap in flight to BURST into three smaller Pikmin — three
+   tap in flight to BURST into three smaller Pikid — three
    identical copies of Drop, the one chosen mini design —
    launched with a strong burst of extra momentum), yellow = Chuck (tap in
    flight to dash; strong vs wood), purple = Bomb (heavy; tap in
@@ -894,10 +892,10 @@ var BIRD_TYPES = {
 };
 var QUEUE_KEYS = {R:'red', B:'blue', Y:'yellow', L:'purple', W:'white', K:'rock'};
 function pikName(key){
-  var n=key; PIKMIN_TYPES.forEach(function(d){ if(d.key===key) n=d.name; }); return n;
+  var n=key; PIKID_TYPES.forEach(function(d){ if(d.key===key) n=d.name; }); return n;
 }
 function birdMeshFor(key){
-  var g=makePikminGroup(key);
+  var g=makePikidGroup(key);
   if(key==='purple') g.scale.setScalar(1.18); /* Bomb is a heavyweight: visibly bigger */
   else if(key==='blue') g.scale.setScalar(0.92);
   else if(key==='rock') g.scale.setScalar(1.12); /* Rock is a dense boulder: big and heavy */
@@ -963,10 +961,10 @@ function loadLevel(idx){
   document.getElementById('overlay').classList.remove('show');
   bindCollisions();
   updateUI();
-  log('Level '+L.id+' loaded — '+pigs.length+' Bulborb(s), '+birdsLeft+' Pikmin ('+birdTypes.map(pikName).join(', ')+'). Fort built from '+bodies.length+' rigid bodies. Biome: '+biomeForLevel(cur).name+'.');
+  log('Level '+L.id+' loaded — '+pigs.length+' Bulborb(s), '+birdsLeft+' Pikid ('+birdTypes.map(pikName).join(', ')+'). Fort built from '+bodies.length+' rigid bodies. Biome: '+biomeForLevel(cur).name+'.');
 }
 
-/* Per-type material strengths for a flying Pikmin's impact on a
+/* Per-type material strengths for a flying Pikid's impact on a
    block/ball (Red = 1.0 everywhere: the original balance). */
 function birdMatFactor(type, mat){
   if(type==='blue')   return mat==='glass'?2.0 : mat==='wood'?0.55 : mat==='stone'?0.3 : 1.0;
@@ -976,13 +974,13 @@ function birdMatFactor(type, mat){
   if(type==='white')  return 0.85;
   return 1.0;
 }
-/* Per-type damage factor for a direct Pikmin strike on an enemy
+/* Per-type damage factor for a direct Pikid strike on an enemy
    (the halved 1.1 threshold itself is unchanged for every type). */
 function birdPigFactor(type){
   if(type==='blue') return 0.6;   /* one of three: each Blue hits lighter */
   if(type==='yellow') return 0.9;
   if(type==='purple') return 1.5; /* Bomb is a heavyweight even before it explodes */
-  if(type==='rock') return 1.6;   /* Rock is the heaviest Pikmin of all: a direct hit crushes */
+  if(type==='rock') return 1.6;   /* Rock is the heaviest Pikid of all: a direct hit crushes */
   if(type==='white') return 0.8;  /* Matilda's egg is her real weapon */
   return 1.0;
 }
@@ -1051,7 +1049,7 @@ function bindCollisions(){
         if(b.plugin.kind==='ball' && b.plugin.mat==='stone') dmg=0; /* boulders are indestructible: no impact HP loss, ever (see makeBall) — the hit still wakes and shoves them, they just never break */
         if(b.plugin.kind==='block'||b.plugin.kind==='ball'){
           dmg *= b.plugin.mat==='stone'?0.26 : b.plugin.mat==='glass'?1.2 : 1.0; /* granite: one full-power Red hit ~84 + topple impact ~10 stays under its 150 HP — it takes repeated hard hits (or Rock) to break */
-          if(other.plugin && other.plugin.kind==='bird') dmg *= birdMatFactor(other.plugin.btype, b.plugin.mat); /* each Pikmin type has its strong material (Blues shatter glass, Chuck splinters wood, Bomb cracks stone, Rock crushes stone); Red is 1.0 everywhere */
+          if(other.plugin && other.plugin.kind==='bird') dmg *= birdMatFactor(other.plugin.btype, b.plugin.mat); /* each Pikid type has its strong material (Blues shatter glass, Chuck splinters wood, Bomb cracks stone, Rock crushes stone); Red is 1.0 everywhere */
           if(other.plugin && other.plugin.kind==='bird' && other.plugin.btype==='rock' && other.plugin.shatterArmed) dmg *= b.plugin.mat==='stone'?2.2:1.5; /* a Rock dropped straight down by a tap lands with its full weight — stone above all, wood and glass too */
         }
         if(b.plugin.kind==='bird' && b.plugin.btype==='purple' && !b.plugin.abilityUsed && speed>4.5 && other.plugin && other.plugin.kind!=='bird'){
@@ -1077,7 +1075,7 @@ function bindCollisions(){
              with the beam's full weight on it. Now, when the beam
              is above the enemy or moving down onto it, damage
              scales with momentum: the striker's mass × the same
-             halved 1.1 speed gate the Pikmin strike uses, ×3.2.
+             halved 1.1 speed gate the Pikid strike uses, ×3.2.
              And a genuine falling beam — real fall speed (≥2.4)
              with real momentum behind it (mass×speed ≥ 8 for a
              Dwarf, ≥ 13 for a full Bulborb) — kills outright: the
@@ -1103,7 +1101,7 @@ function bindCollisions(){
           }
         }
         if(b.plugin.kind==='pig' && other.plugin && other.plugin.kind==='bird'){
-          /* a Pikmin strike registers at HALF the old force: the
+          /* a Pikid strike registers at HALF the old force: the
              speed threshold is halved (2.2 → 1.1), so a much lighter
              hit now damages and kills the enemy, while a mere graze
              or resting touch with essentially no force still does
@@ -1185,7 +1183,7 @@ function spawnParticles(x,y,color,n){
    Birds 3-star score — the STARTING point. The playable 3-star
    bar is 30% lower (kid-friendly, fun first): strong clears
    reach it on damage + destruction score plus the unused-
-   Pikmin bonus, and a ONE-SHOT clear is always 3 stars (see
+   Pikid bonus, and a ONE-SHOT clear is always 3 stars (see
    winLevel), no matter what the raw score says. 2 stars is a
    good clear at 60% of the bar; any clear earns 1. */
 function starTarget(L){ return Math.round(L.target*0.7); }
@@ -1224,7 +1222,7 @@ function nextBird(){
   updateUI();
 }
 /* Turn advancement waits for the WORLD to settle, not just the
-   bird: the turn is cut only when the launched Pikmin is itself
+   bird: the turn is cut only when the launched Pikid is itself
    at rest (speed and spin under the rest thresholds) AND every
    block, ball and enemy has stopped creeping (or fallen asleep)
    — or when the bird has flown out of the world — or at the hard
@@ -1260,14 +1258,14 @@ function afterLaunch(){
 }
 
 /* ---------- flight abilities (tap mid-flight) ---------- */
-/* The waiting-queue Pikmin standing by the UFO show the actual
+/* The waiting-queue Pikid standing by the UFO show the actual
    upcoming types in launch order; rebuilt whenever the loaded
-   Pikmin changes (level load / next bird). */
+   Pikid changes (level load / next bird). */
 function refreshWaitingPool(){
   if(typeof scene==='undefined' || !scene) return;
   waitingPool.forEach(function(wg){ scene.remove(wg); });
   waitingPool=birdTypes.slice(birdUp).map(function(key){
-    var wg=makePikminGroup(key); wg.scale.setScalar(0.82); wg.visible=false; scene.add(wg); return wg;
+    var wg=makePikidGroup(key); wg.scale.setScalar(0.82); wg.visible=false; scene.add(wg); return wg;
   });
 }
 /* Extra flying bodies (split Blues, Matilda's egg) get the same
@@ -1319,9 +1317,9 @@ function explodeBirdNow(){
   flightSeq++; /* the afterLaunch watcher for this flight retires itself */
   nextBird();
 }
-/* ---------- Blue split: three IDENTICAL smaller Pikmin (Drop) ----------
+/* ---------- Blue split: three IDENTICAL smaller Pikid (Drop) ----------
    The flying Blue BURSTS APART and is replaced by three mini
-   Pikmin — three identical copies of Drop, the one chosen mini
+   Pikid — three identical copies of Drop, the one chosen mini
    design (buildMiniDrop, further down): a squat sky-blue teardrop
    sproutling with big close-set eyes, a tiny "o" mouth and a
    single big leaf. The Fin and Bubble mini designs were removed
@@ -1402,7 +1400,7 @@ function useAbility(){
   bird.plugin.abilityUsed=true;
   var p=bird.position, v=bird.velocity;
   if(type==='blue'){
-    /* the Blue BURSTS into three smaller Pikmin — three identical
+    /* the Blue BURSTS into three smaller Pikid — three identical
        Drop minis, launched with far more force than the old
        same-speed ±0.13 rad clone fan (see splitBlueIntoMinis) */
     splitBlueIntoMinis();
@@ -1432,11 +1430,11 @@ function useAbility(){
     log('Matilda drops an egg!');
   } else if(type==='rock'){
     /* Rock, the heavy breaker: it flies the same arc as any
-       Pikmin until tapped — then it falls STRAIGHT DOWN. The tap
+       Pikid until tapped — then it falls STRAIGHT DOWN. The tap
        cancels its horizontal velocity and forward motion
        outright and drops it vertically at exactly the speed it
        already had: it is NOT sped up. What crushes is the mass —
-       Rock is the heaviest Pikmin in the game, and while the
+       Rock is the heaviest Pikid in the game, and while the
        drop is armed its impacts hit harder still (the
        shatterArmed multipliers in bindCollisions, on top of
        Rock's stone-crushing birdMatFactor), so the wood, glass
@@ -1488,7 +1486,7 @@ function explodeAt(x,y,r,power){
    screen edge, and pointerup, pointercancel and lostpointercapture all
    end a pull the same way — a real pull launches cleanly from the edge,
    it never sticks, freezes or silently drops. Dragging anywhere that is
-   NOT the loaded Pikmin pans the stage left/right instead. */
+   NOT the loaded Pikid pans the stage left/right instead. */
 function logicalXY(e){
   var r=canvas.getBoundingClientRect();
   var px=e.clientX-r.left, py=e.clientY-r.top;
@@ -1553,7 +1551,7 @@ function endSlingDrag(e, cancelled){
 canvas.addEventListener('pointerdown',function(e){
   if(activePtr!==null) return;
   if(e.button!==undefined && e.button>0) return;
-  /* a tap while a Pikmin is flying is its ability (Blues split,
+  /* a tap while a Pikid is flying is its ability (Blues split,
      Chuck dash, Bomb explode, Matilda egg, Rock straight-down
      drop) — never a camera pan */
   if(birdState==='flying' && bird && !bird.plugin.abilityUsed && bird.plugin.btype && bird.plugin.btype!=='red'){
@@ -1612,7 +1610,7 @@ canvas.addEventListener('lostpointercapture',function(e){
    land even when the browser never delivers pointerup to the canvas:
    on iOS (Safari / WKWebView) a real touch release after pointer
    capture on the CSS-rotated stage can be retargeted or swallowed by a
-   gesture takeover, which left the drag stuck open — the Pikmin stayed
+   gesture takeover, which left the drag stuck open — the Pikid stayed
    in the pouch and, with activePtr never cleared, later touches were
    ignored too. So the END of a gesture is also listened for at window
    level, in the capture phase, on every channel that can signal it:
@@ -2022,7 +2020,7 @@ function init3D(){
   MAT3.stone = std({map:stoneTex, bumpMap:stoneTex, bumpScale:3.4, roughness:0.98, metalness:0});
   MAT3.tnt = std({map:tntTex, bumpMap:tntTex, bumpScale:0.5, roughness:0.62, metalness:0});
   /* ICE / GLASS — real clear ice, not a tinted box, but tinted
-     BLUE enough to actually see (Joe: the near-white version was
+     BLUE enough to actually see (the near-white version was
      too hard to see against the bright sky). The material still
      carries NO colour map and uses true transmission: the
      renderer refracts the actual scene (hills, sky, fort)
@@ -2090,7 +2088,7 @@ function updateCamera(){
 /* ---- model builders ---- */
 function shadowed(m){ m.castShadow=true; m.receiveShadow=true; return m; }
 /* ================================================================
-   PIKMIN — ported from the Model Viewer's remodelled builders
+   PIKID — ported from the Model Viewer's remodelled builders
    (themselves remodelled to the official reference renders, NOT
    copied from this prototype's old round Red): tall egg head
    (taller than wide, tapering at top), long body ~0.85x head
@@ -2166,8 +2164,8 @@ function pikBodyGeo(sx,sy,sz){
   geo.scale(sx,sy,sz);
   return geo;
 }
-/* The Pikmin stem — ported EXACTLY from the Model Viewer
-   (sushi-gallery-test), where Joe verified the rendered stem
+/* The Pikid stem — ported EXACTLY from the Model Viewer
+   (sushi-gallery-test), where it was verified that the rendered stem
    measures ~1.0x head height: a CHAIN of 3 tapered segments that
    follow a gentle bend curve. At rest the segments line up into
    one smooth stem of total length h; because each segment is its
@@ -2262,7 +2260,7 @@ function pikEyePair(headW, headCY, frontZ, redEyes){
   var g=new T.Group();
   [-1,1].forEach(function(s){
     if(redEyes){
-      /* White Pikmin: big glossy RED eyes, no white at all */
+      /* White Pikid: big glossy RED eyes, no white at all */
       var re=new T.Mesh(new T.SphereGeometry(0.145,16,12),
         new T.MeshStandardMaterial({color:0xd81f2a, roughness:0.32, metalness:0}));
       re.position.set(s*headW*0.27, headCY+0.03, frontZ*0.92);
@@ -2335,7 +2333,7 @@ function pikArm(matA, side, shoulderX, shoulderY, len){
      build once had this sign backwards, which swung both
      wrists INWARD inside the torso and buried the hands.)
      At 0.38 the wrist lands at shoulderX + len*sin(0.38)
-     ~ +/-0.59 for a standard Pikmin, well clear of the body
+     ~ +/-0.59 for a standard Pikid, well clear of the body
      with background between arm and torso, as in the
      reference renders. */
   grp.rotation.z=side*0.38;
@@ -2380,20 +2378,20 @@ function pikSeams(g, hex, neckY, neckR, bodyFrontZ, bodyTopY, bodyBotY){
     g.add(st); g.userData.stitches.push(st);
   }
 }
-var PIKMIN_TYPES=[
-  {key:"red",    name:"Red Pikmin",    body:0xe03428, petal:0xd92b20},
-  {key:"yellow", name:"Yellow Pikmin", body:0xf2b705, petal:0xffffff},
-  {key:"blue",   name:"Blue Pikmin",   body:0x2b6fd4, petal:0xffffff},
-  {key:"white",  name:"White Pikmin",  body:0xf2efe8, petal:0xe5488c},
-  {key:"purple", name:"Purple Pikmin", body:0x7d2a9e, petal:0xe5488c},
-  {key:"rock",   name:"Rock Pikmin",   body:0x46536a, petal:0x8a4fd0}
+var PIKID_TYPES=[
+  {key:"red",    name:"Red Pikid",    body:0xe03428, petal:0xd92b20},
+  {key:"yellow", name:"Yellow Pikid", body:0xf2b705, petal:0xffffff},
+  {key:"blue",   name:"Blue Pikid",   body:0x2b6fd4, petal:0xffffff},
+  {key:"white",  name:"White Pikid",  body:0xf2efe8, petal:0xe5488c},
+  {key:"purple", name:"Purple Pikid", body:0x7d2a9e, petal:0xe5488c},
+  {key:"rock",   name:"Rock Pikid",   body:0x46536a, petal:0x8a4fd0}
 ];
 /* Attach a finished part to a rig bone: the part keeps its modelled
    position by subtracting the bone's bind (model-space) position, so
    at bind pose (all bone rotations zero) the model is identical to
    the un-rigged build — the rig only moves when poseTuck drives it. */
 function pikAttach(bone,bx,by,bz,obj){ obj.position.x-=bx; obj.position.y-=by; obj.position.z-=bz; bone.add(obj); return obj; }
-function buildPikmin(def){
+function buildPikid(def){
   var g=new T.Group();
   if(def.key==="rock"){
     /* Rock: ONE angular faceted dark blue-grey boulder body —
@@ -2425,7 +2423,7 @@ function buildPikmin(def){
       pup.position.set(s*0.21,1.06,0.475); pikAttach(boneSpine,0,0.55,0,pup);
     });
     /* tiny white nub limbs only — hands at the same small scale
-       as every other Pikmin (small palm, three slim fingers) */
+       as every other Pikid (small palm, three slim fingers) */
     var nubMat=pikFeltMat(0xe9e6de,0.9);
     [-1,1].forEach(function(s){
       var armGrp=new T.Group();
@@ -2581,11 +2579,11 @@ function buildPikmin(def){
    ~110px) and re-centred on the body centre — physics, the
    slingshot, drag and trajectory are untouched. */
 var PIK_GAME_SCALE=37, PIK_GAME_CENTER_Y=1.68;
-function makePikminGroup(key){
+function makePikidGroup(key){
   var def=null;
-  PIKMIN_TYPES.forEach(function(d){ if(d.key===key) def=d; });
-  if(!def) def=PIKMIN_TYPES[0];
-  var inner=buildPikmin(def);
+  PIKID_TYPES.forEach(function(d){ if(d.key===key) def=d; });
+  if(!def) def=PIKID_TYPES[0];
+  var inner=buildPikid(def);
   inner.scale.multiplyScalar(PIK_GAME_SCALE);
   inner.position.y=-PIK_GAME_CENTER_Y*PIK_GAME_SCALE;
   var g=new T.Group();
@@ -2601,10 +2599,10 @@ function makePikminGroup(key){
    The Fin and Bubble mini designs were removed from the split:
    every mini is built by buildMiniDrop, so all three share the
    same silhouette, proportions, colour, face and headgear. The
-   builder does NOT call buildPikmin / makePikminGroup or reuse
+   builder does NOT call buildPikid / makePikidGroup or reuse
    the full-size Blue model. It is modelled in the same viewer
    units (feet at y=0) but at mini scale: roughly 1.4–1.8 units
-   tall against the full Pikmin's ~3.6, so in game the minis read
+   tall against the full Pikid's ~3.6, so in game the minis read
    clearly SMALLER than the parent that burst. */
 /* DROP: a squat teardrop sproutling. One merged droplet
    body/head (round bottom, pinched top), sky-blue, with two big
@@ -2616,7 +2614,7 @@ function buildMiniDrop(){
   var matBelly=pikFeltMat(0xbfe0ff,0.94);
   /* Drop bone rig: root → spine (the droplet body rides it), spine
      → stub arms, root → feet, stem on the spine — same tuck rig as
-     the full-size Pikmin, at mini scale. */
+     the full-size Pikid, at mini scale. */
   var boneRoot=new T.Bone(); g.add(boneRoot);
   var boneSpine=new T.Bone(); boneSpine.position.set(0,0.45,0); boneRoot.add(boneSpine);
   var boneArmL=new T.Bone(); boneArmL.position.set(-0.335,0.03,0.01); boneSpine.add(boneArmL);
@@ -2631,7 +2629,7 @@ function buildMiniDrop(){
   var belly=new T.Mesh(new T.SphereGeometry(1,16,12), matBelly);
   belly.scale.set(0.20,0.26,0.10); belly.position.set(0,0.44,0.235); pikAttach(boneSpine,0,0.45,0,belly);
   /* two big close-set eyes high on the droplet — FLAT unlit eye
-     material, no highlight dot (Joe's standing eye rule) */
+     material, no highlight dot (the standing eye rule) */
   [-1,1].forEach(function(s){
     var w=new T.Mesh(new T.SphereGeometry(0.088,14,10), new T.MeshBasicMaterial({color:0xffffff}));
     w.position.set(s*0.125,0.74,0.245); w.scale.set(1,1.15,0.72); pikAttach(boneSpine,0,0.45,0,w);
@@ -2657,7 +2655,7 @@ function buildMiniDrop(){
   var seamGrp=new T.Group(); pikSeams(seamGrp, 0x4aa3e8, 0.30, 0.24, 0.27, 0.42, 0.22);
   pikAttach(boneSpine,0,0.45,0,seamGrp); g.userData.stitches=seamGrp.userData.stitches;
   /* short stem with a single big leaf — no flower. Same viewer
-     3-segment chain + 3-bone stem rig as the full-size Pikmin,
+     3-segment chain + 3-bone stem rig as the full-size Pikid,
      at the mini's short 0.30 length. */
   var stem=pikStemChain(pikFeltMat(0x3e7d3a,0.95), 0.30, 0.042, 0.020, 0.10, 0.03);
   stem.group.position.set(0,0.90,0);
@@ -2683,12 +2681,12 @@ function makeMiniBlueGroup(){
   return g;
 }
 function makeRedGroup(){
-  return makePikminGroup("red");
+  return makePikidGroup("red");
 }
 function makePigGroup(size){
   /* The NEW enemy design — the Bulborb from the Model Viewer,
-     built from Joe's figurine reference and ported like the
-     remodelled Pikmin (viewer geometry, game felt). The body is
+     built from the figurine reference and ported like the
+     remodelled Pikid (viewer geometry, game felt). The body is
      TWO INTERSECTING OVALS, not one round ball: a large RED rear
      oval (the rump/back) and a smaller TAN front oval (the face),
      each bulging clear of the other so the intersection reads in
@@ -2842,11 +2840,11 @@ function v3(x,y,z){ return new T.Vector3(x,-y,z||0); }
    Replaces the wooden slingshot. A small physical UFO (brushed
    metal, glass dome, blinking rim lights — real materials, NOT
    plush, NOT 2D) hovers above the anchor point and shines a
-   transport beam down to the ground. The loaded Pikmin hangs
+   transport beam down to the ground. The loaded Pikid hangs
    suspended mid-air in the beam (see the float in syncMesh):
    the player drags it back and releases exactly like the old
    slingshot — same anchor, same pull-back vector, same launch
-   physics — and when the next Pikmin loads, the beam lifts it
+   physics — and when the next Pikid loads, the beam lifts it
    up into place. Pure presentation: no physics bodies here. */
 var ufoGroup=null, beamOuter=null, beamInner=null, beamGlow=null, beamMotes=[], ufoLights=[];
 function buildSlingshot(){
@@ -2916,7 +2914,7 @@ function buildSlingshot(){
   scene.add(slingGroup);
 }
 /* Per-frame launcher life: hover bob + tilt, beam strength
-   (bright while a Pikmin is loaded, dim while it flies), rim
+   (bright while a Pikid is loaded, dim while it flies), rim
    light chase, rising motes, glow pulse. */
 function updateLauncher(now){
   if(!ufoGroup) return;
@@ -3063,7 +3061,7 @@ function terrSlopeAt(S,x,d01){
   var gz=(S.heightAt(x,Math.min(1,d01+0.02))-S.heightAt(x,Math.max(0,d01-0.02)))/(0.04*S.spec.depth);
   return Math.sqrt(gx*gx+gz*gz);
 }
-/* A terrain slab in the style of Joe's low-poly terrain block:
+/* A terrain slab in the style of the low-poly terrain block:
    a PlaneGeometry displaced by layered Perlin fBm — rolling
    fields at the front edge, rising inland through valleys to
    hills and, on the far slab, a seeded hero peak — flat-shaded
@@ -3171,7 +3169,7 @@ function buildTerrainSlab(spec, biome, JC){
 }
 /* ================================================================
    BIOMES — every stretch of levels gets its own world, after the
-   Poached Eggs themes and the Pikmin planets: the campaign runs
+   Poached Eggs themes and the Pikid planets: the campaign runs
    Lush Garden (1-1…) → Beach Coast → Autumn Forest → Desert
    Canyon → Snowfield → Night Garden, six completely different
    backdrops. A biome is a full palette for the 3D environment:
@@ -3186,7 +3184,7 @@ function buildTerrainSlab(spec, biome, JC){
    layers), and its household props are STATUE-scale now: cans,
    bottles and coins three-plus times their old size, towering
    over the ridge lines the way a dropped bottle towers over a
-   Pikmin. Background only: no physics, never in the playfield.
+   Pikid. Background only: no physics, never in the playfield.
    ================================================================ */
 var BIOMES=[
   {name:'Lush Garden', until:9,  clear:0x74b6ec, fog:0xd8ead9, fogNear:980, fogFar:2200, skyTint:0xffffff, glowTint:0xffffff, glowOp:0.45,
@@ -3484,8 +3482,8 @@ function buildBackground3D(biome, lvlIdx){
       var puffs=new T.Points(pGeo, new T.PointsMaterial({size:veg.puffSize, map:puffTex, transparent:true, opacity:(veg.puffOp!=null?veg.puffOp:0.5), depthWrite:false, vertexColors:true, sizeAttenuation:false, fog:true}));
       g.add(puffs);
     }
-    /* Giant household treasures at Pikmin scale, resting on
-       the terrain — the kind of things Pikmin carry home: cans,
+    /* Giant household treasures at Pikid scale, resting on
+       the terrain — the kind of things Pikid carry home: cans,
        bottles, bottle caps, coins, pencils, cups and boxes.
        Deliberately low-detail flat-shaded props, fog-softened
        like everything else back here; background only, no
@@ -3498,7 +3496,7 @@ function buildBackground3D(biome, lvlIdx){
         var qx=qsp.x, qy=qsp.y, qz=qsp.z;
         /* STATUE scale: props are ~3x their old size (more on
            the farther prop layer), so a bottle or a coin towers
-           over the terrain like a monument at Pikmin scale;
+           over the terrain like a monument at Pikid scale;
            which treasure appears where rotates with the level */
         var kind=(qi+lvlIdx)%7, ps=(0.85+rnd()*0.65)*biome.propScale*(si===1?1.3:1), grp=new T.Group();
         var col=propCols[qi%propCols.length];
@@ -3644,7 +3642,7 @@ function buildLevelMeshes(){
   if(bird){ bird.plugin.mesh=birdMeshFor(bird.plugin.btype||'red'); levelGroup.add(bird.plugin.mesh); syncMesh(bird); }
 }
 /* ---------- somersault tuck (bone-rig flight pose) ----------
-   poseTuck curls a Pikmin's bone rig into the tucked ball of Joe's
+   poseTuck curls a Pikid's bone rig into the tucked ball of the
    reference: spine pitched forward, head tucked down, arms swung
    forward and drawn in, legs folded up, and the stem curling
    forward over the body on its own 3-bone chain — the Model
@@ -3662,12 +3660,12 @@ function poseTuck(rig, t){
   if(rig.stem1){ rig.stem1.rotation.x=0.45*e; rig.stem2.rotation.x=0.50*e; rig.stem3.rotation.x=0.45*e; } /* stem curls over the body, viewer's tuck values */
 }
 /* Driven from the physics body, once per rendered frame per flying
-   Pikmin (from syncMesh): on launch the rig curls up fast and the
+   Pikid (from syncMesh): on launch the rig curls up fast and the
    mesh somersaults slowly (tuckSpin, ~1 turn per 3 s, in the
    direction of travel) on top of the body's own angle; the first
    real impact (bindCollisions sets plugin.impacted) uncurls the
    rig and winds the spin out to the nearest full turn, so the
-   Pikmin lands untucked and upright. The beamed-up 'ready' Pikmin
+   Pikid lands untucked and upright. The beamed-up 'ready' Pikid
    is never tucked — its 360° beam spin owns the mesh there. */
 function updateTuck(b, m){
   var now=performance.now()/1000;
@@ -3705,14 +3703,14 @@ function syncMesh(b){
     }
   }
   if(b.plugin.kind==='bird' && b===bird && birdState==='ready'){
-    /* suspended in the UFO transport beam, the loaded Pikmin
+    /* suspended in the UFO transport beam, the loaded Pikid
        SPINS — a full, continuous 360° rotation around its
        vertical axis (rotation.y), turning through the whole
        circle and repeating, as the beam slowly rotates its
        cargo while it lifts and holds it. It is NOT a sway or a
        rock: the phase runs monotonically from birdSpawnT at
        0.75 rad/s (one full turn in ~8.4 s), so every freshly
-       beamed-up Pikmin starts facing the camera and turns
+       beamed-up Pikid starts facing the camera and turns
        steadily front → side → back → side → front, forever,
        until launch. No rotation.z rocking is added while it
        hangs in the beam. Purely the mesh's Y rotation —
@@ -3723,7 +3721,7 @@ function syncMesh(b){
     m.rotation.y=((nowS-birdSpawnT)*0.00075)%(Math.PI*2);
     if(!dragging){
       /* a gentle vertical hover bob and the short rise-in while
-         the beam lifts a freshly loaded Pikmin up into place
+         the beam lifts a freshly loaded Pikid up into place
          (visual only — the physics rest position is still the
          anchor) */
       m.position.y+=Math.sin(nowS*0.0021)*3.5;
@@ -4085,7 +4083,7 @@ function updateUI(){
   document.getElementById('stBirds').textContent=birdsLeft+' of '+birdsTotal;
   document.getElementById('lvlTitle').textContent='Level '+L.id+' — '+L.name;
   document.getElementById('lvlDesc').textContent=L.desc;
-  document.getElementById('lvlSource').textContent='Pikmin queue: '+queueLetters(L)+' · Enemies (Bulborbs): '+L.pigsLabel+' · 3★ '+starTarget(L).toLocaleString()+' (researched Angry Birds 3-star scores, lowered 30% — and a one-shot clear is always 3★).';
+  document.getElementById('lvlSource').textContent='Pikid queue: '+queueLetters(L)+' · Enemies (Bulborbs): '+L.pigsLabel+' · 3★ '+starTarget(L).toLocaleString()+' (researched Angry Birds 3-star scores, lowered 30% — and a one-shot clear is always 3★).';
   var bq=document.getElementById('birdQueue'); bq.innerHTML='';
   for(var i=0;i<birdsTotal;i++){ var d=document.createElement('div'); d.className='qbird t-'+(birdTypes[i]||'red')+(i<birdsTotal-birdsLeft?' used':''); d.title=pikName(birdTypes[i]||'red'); bq.appendChild(d); }
   var pq=document.getElementById('pigQueue'); pq.innerHTML='';
@@ -4150,7 +4148,7 @@ window.addEventListener('pointerdown',function(e){
   var w=document.getElementById('levelBtns');
   if(w && w.contains && !w.contains(e.target) && !(lvlDropList && lvlDropList.contains(e.target))) closeLvlDrop();
 }, true);
-/* Pikmin gallery in the info pane: the full roster of six —
+/* Pikid gallery in the info pane: the full roster of six —
    Red, Yellow, Blue, Purple, White and Rock — each drawn as a
    small SVG sprout (body colour, stem, five-petal flower with a
    green centre, eyes) with its name, so the player can view the

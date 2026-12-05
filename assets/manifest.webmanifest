@@ -1,7 +1,7 @@
 {
-  "name": "Flying Pikmin",
-  "short_name": "Flying Pikmin",
-  "description": "Flying Pikmin \u2014 chubby Pikmin plush slingshot game: fling Pikmin at Bulborbs across 50 levels.",
+  "name": "Flying Pikids",
+  "short_name": "Flying Pikids",
+  "description": "Flying Pikids \u2014 chubby Pikid plush slingshot game: fling Pikids at Bulborbs across 50 levels.",
   "start_url": "index.html",
   "scope": "./",
   "display": "fullscreen",
