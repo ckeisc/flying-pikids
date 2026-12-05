@@ -975,8 +975,11 @@ function birdMatFactor(type, mat){
   if(type==='white')  return 0.85;
   return 1.0;
 }
-/* Per-type damage factor for a direct Pikid strike on an enemy
-   (the halved 1.1 threshold itself is unchanged for every type). */
+/* Per-type damage factor for a direct Pikid strike on an enemy.
+   The strike's speed gate and its guaranteed minimum live in the
+   pig-strike branch of bindCollisions (see the DAMAGE FIX note
+   there): every landed strike costs the enemy at least a third
+   of its max HP, so three landed strikes always kill. */
 function birdPigFactor(type){
   if(type==='blue') return 0.6;   /* one of three: each Blue hits lighter */
   if(type==='yellow') return 0.9;
@@ -1064,7 +1067,7 @@ function bindCollisions(){
           b.plugin.boomed=true;
           pendingBooms.push({x:b.position.x, y:b.position.y, r:105, power:120, eggBody:b});
         }
-        if(b.plugin.kind==='pig' && other.plugin && other.plugin.kind==='ground') dmg=Math.max(0,(speed-4.5))*10;
+        if(b.plugin.kind==='pig' && other.plugin && other.plugin.kind==='ground') dmg=Math.max(0,(speed-3.2))*10; /* gate lowered 4.5 → 3.2: an enemy knocked off a fort and landing at moderate speed was taking ~5 HP or nothing and walking away — a real fall onto the ground must cost it (see the DAMAGE FIX note at the bird-strike branch) */
         if(b.plugin.kind==='pig' && other.plugin && (other.plugin.kind==='block'||other.plugin.kind==='ball')){
           /* A beam falling on an enemy hits with its whole MASS
              behind it. The generic (speed-3.2)*9 above ignores mass
@@ -1082,9 +1085,10 @@ function bindCollisions(){
              Dwarf, ≥ 13 for a full Bulborb) — kills outright: the
              full force and weight of a falling beam is more than
              any Bulborb's HP. A slow graze or slide under those
-             gates only damages, an enemy that falls onto a beam
-             itself keeps the old generic rule (the beam did not
-             fall on IT), and a beam that comes to REST on the
+             gates only damages (the outright-kill rule below
+             still requires a genuinely falling load — see the
+             DAMAGE FIX note in that branch), and a beam that
+             comes to REST on the
              enemy finishes the job through the crush check in the
              main loop (crushPinnedPigs) — collisionStart fires
              only at the first touch, never while the beam is just
@@ -1092,33 +1096,75 @@ function bindCollisions(){
              that prompted this: beam down, enemy alive under it. */
           var beamAbove = other.position.y < b.position.y;
           var beamFalling = other.velocity.y > 0.8;
+          /* DAMAGE FIX: the mass-scaled formula now applies to
+             EVERY block/ball impact on an enemy, not only to beams
+             arriving from above or moving down. A beam shoved
+             sideways into an enemy, or rolling into it, used to
+             fall back to the generic (speed-3.2)*9 rule — exactly
+             0 under speed 3.2 — so repeated debris hits could land
+             forever and never cost the enemy a single HP. The
+             gate is also lowered (1.1 → 0.5, matching the bird
+             strike) and any real contact at speed ≥ 1.0 chips at
+             least 5 HP, so debris damage always accumulates. The
+             outright-kill momentum rule still requires a genuine
+             FALLING load (above the enemy, or moving down onto
+             it): a sideways graze damages, it does not execute. */
+          dmg=Math.max(0,(speed-0.5))*other.mass*3.2;
+          if(speed>=1.0) dmg=Math.max(dmg,5);
           if(beamAbove || beamFalling){
-            dmg=Math.max(0,(speed-1.1))*other.mass*3.2;
             var killMomentum = b.plugin.size==='M'?13 : b.plugin.size==='S'?8 : 18; /* Large/Corporal/Foreman are heavier-set: a falling beam needs proportionally more momentum to kill outright (the crush path is unchanged and still finishes any size) */
             if(speed>=2.4 && other.mass*speed>=killMomentum) dmg=Math.max(dmg, b.plugin.maxHp);
-            M.Sleeping.set(b,false);
-            b.plugin.flashT=performance.now();
-            spawnParticles(b.position.x, b.position.y-6, '#f3e3c2', 5);
           }
+          M.Sleeping.set(b,false);
+          b.plugin.flashT=performance.now();
+          spawnParticles(b.position.x, b.position.y-6, '#f3e3c2', 5);
         }
         if(b.plugin.kind==='pig' && other.plugin && other.plugin.kind==='bird'){
-          /* a Pikid strike registers at HALF the old force: the
-             speed threshold is halved (2.2 → 1.1), so a much lighter
-             hit now damages and kills the enemy, while a mere graze
-             or resting touch with essentially no force still does
-             nothing. Damage scaling (×11), enemy HP, the wake,
-             knockback shove, flash/squash feedback and the pop via
-             destroyBody below are all unchanged. */
-          dmg=Math.max(0,(speed-1.1))*11*birdPigFactor(other.plugin.btype);
+          /* DAMAGE FIX (enemy surviving 5 hits): HP subtraction
+             itself was never broken — hp -= dmg below persists
+             across hits — but three things starved it. (1) The
+             1.1 speed gate zeroed every soft strike outright, and
+             the formula at glancing speeds (1.5–2.5) yielded only
+             4–15 HP, so five landed hits could total less than
+             even a Small's 45 HP (a Medium's 80 HP survived five
+             speed-2.5 hits: 5 × 15.4 = 77). (2) Damage exists
+             only in collisionStart, which fires once at first
+             touch — a Pikid that thumped in and then ground
+             against the enemy never dealt another point (the
+             crush check now counts a resting Pikid as a load —
+             see crushPinnedPigs). (3) Debris hits were gated and
+             mass-starved (fixed in the block/ball branch above).
+             Now: the gate drops to 0.5 (only a genuinely
+             motionless touch is free), scaling rises ×11 → ×13,
+             and EVERY landed strike (relative speed ≥ 0.5) costs
+             the enemy at least one third of its max HP — so
+             damage always accumulates and three landed strikes
+             kill any Bulborb, guaranteed, whatever its size.
+             The wake, knockback shove, flash/squash feedback and
+             the pop via destroyBody below are unchanged. */
+          dmg=Math.max(0,(speed-0.5))*13*birdPigFactor(other.plugin.btype);
           if(other.plugin.btype==='rock' && other.plugin.shatterArmed) dmg*=1.5; /* a dropped Rock crushes the enemy it lands on */
+          if(speed>=0.5) dmg=Math.max(dmg, Math.ceil(b.plugin.maxHp/3)); /* ceil: an exact third of 170 leaves 3.6e-15 HP after three hits — rounded up, the third hit always crosses zero */
           M.Sleeping.set(b,false);
           b.plugin.flashT=performance.now();
           M.Body.setVelocity(b,{x:b.velocity.x+other.velocity.x*0.22,
                                 y:b.velocity.y-Math.min(2.5, Math.abs(other.velocity.y)*0.12+0.8)});
           spawnParticles(b.position.x, b.position.y-6, '#f3e3c2', 5);
         }
+        if(b.plugin.kind==='pig' && other.plugin && other.plugin.kind!=='bird' && other.plugin.kind!=='block' && other.plugin.kind!=='ball' && other.plugin.kind!=='ground'){
+          /* Remaining enemy impacts — another Bulborb rolling
+             into it, a dropped egg body, any other dynamic body —
+             used the generic (speed-3.2)*9 rule: exactly 0 under
+             speed 3.2, so these hits could land forever for free.
+             They now use a low 1.6 gate with a 3 HP chip floor:
+             small, but every landed hit subtracts and they add
+             up like everything else. */
+          dmg=Math.max(0,(speed-1.6))*8;
+          if(dmg>0) dmg=Math.max(dmg,3);
+        }
         if(dmg<=0||finished||levelAgeSteps<45) return; /* spawn grace: no damage from spawn/resting contacts in the first 45 steps */
         if(b.plugin.kind==='pig'||b.plugin.kind==='block'||b.plugin.kind==='ball'){
+          if(b.plugin.kind==='pig') M.Sleeping.set(b,false); /* a damaged enemy is awake and stays in the fight — it can never sit frozen, soaking hits without the world reacting */
           b.plugin.hp-=dmg;
           score+=Math.round(dmg); /* damage itself scores, Angry Birds style: every point of damage dealt lands on the scoreboard as it happens — a block or Bulborb left at 1 HP has still paid out for the beating it took, not just for its final destruction */
           if(b.plugin.hp<=0) destroyBody(b);
@@ -4001,14 +4047,25 @@ function crushPinnedPigs(steps){
     var a=pr.bodyA, b=pr.bodyB;
     if(!a || !b || a.isStatic || b.isStatic) continue;
     var pig=null, load=null;
-    if(a.plugin && a.plugin.kind==='pig' && b.plugin && (b.plugin.kind==='block' || b.plugin.kind==='ball')){ pig=a; load=b; }
-    else if(b.plugin && b.plugin.kind==='pig' && a.plugin && (a.plugin.kind==='block' || a.plugin.kind==='ball')){ pig=b; load=a; }
+    if(a.plugin && a.plugin.kind==='pig' && b.plugin && (b.plugin.kind==='block' || b.plugin.kind==='ball' || b.plugin.kind==='bird')){ pig=a; load=b; }
+    else if(b.plugin && b.plugin.kind==='pig' && a.plugin && (a.plugin.kind==='block' || a.plugin.kind==='ball' || a.plugin.kind==='bird')){ pig=b; load=a; }
     if(!pig || !load || pig.plugin.dead) continue;
     if(load.position.y >= pig.position.y-2) continue; /* load must bear down from above */
     var cn = pr.collision && pr.collision.normal;
     if(!cn || Math.abs(cn.y) < 0.55) continue; /* contact must land on the enemy's TOP (near-vertical normal): a tall post the enemy merely stands BESIDE has a horizontal contact normal and bears no weight on it, however high its centre sits */
     if(load.velocity.y < -1.2) continue; /* bouncing away upward, weight off the enemy */
-    bearing[pig.id]=(bearing[pig.id]||0)+load.mass;
+    /* A Pikid resting on the enemy is a load too (DAMAGE FIX):
+       impact damage fires only at first touch (collisionStart),
+       so a Pikid that landed soft and stayed — lying across the
+       Bulborb at full weight — dealt its one small tick and then
+       nothing, forever. Its weight now crushes at 0.7× the beam
+       rate (it is plush, not timber): a Red (mass ~2.9) resting
+       on a Small kills it in roughly a second of full contact,
+       and any partial contact still chips HP every step. The
+       loaded Pikid on the sling is static and far away, and the
+       45-step spawn grace above covers level start, so this can
+       never fire on an untouched level. */
+    bearing[pig.id]=(bearing[pig.id]||0)+load.mass*(load.plugin.kind==='bird'?0.7:1);
   }
   pigs.slice().forEach(function(pig){
     if(pig.plugin.dead) return;
