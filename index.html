@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"/>
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png"/>
+<link rel="apple-touch-icon-precomposed" sizes="180x180" href="assets/apple-touch-icon.png"/>
 <link rel="manifest" href="assets/manifest.webmanifest"/>
 <title>Flying Pikids</title>
 <script>/* matter-js 0.19.0 (MIT) — inlined so the POC runs with no network dependency */
@@ -2072,10 +2073,28 @@ function init3D(){
   updateCamera();
   initEnvMap(); /* environment light is generated NOW, before the first frame renders — the scene opens at its final lighting, with no fade, ramp or pop after load */
 }
-function updateCamera(){
-  if(!camera) return;
+function updateRendererSize(){
+  if(!renderer) return;
   renderer.setPixelRatio(DPR);
   renderer.setSize(effW,effH,false);
+}
+function updateCamera(){
+  if(!camera) return;
+  /* FRUSTUM ONLY — the renderer size is NOT set here any more.
+     renderer.setSize / setPixelRatio reallocate the WebGL drawing
+     buffer (assigning canvas.width/height clears it and forces a
+     full framebuffer realloc + re-upload on mobile GPUs), and this
+     function runs on EVERY viewL change: the camera follows the
+     flying Pikid, so viewL moves on every frame of every flight —
+     and eases on every frame of every stage pan. The old code
+     therefore reallocated the drawing buffer on every single
+     flight/pan frame, which is what froze the game right after
+     the sling was pulled and released: aiming is still (camera
+     held, no realloc), the launch starts the camera follow and
+     the realloc storm with it. updateRendererSize now runs only
+     when effW/effH/rotation/DPR genuinely change (see
+     renderFrame's split guards); a view change only rebuilds the
+     orthographic frustum below, which is cheap. */
   /* the scene always renders upright in the landscape frame — in portrait
      the #stage element itself is CSS-rotated as one unit with the UI, so
      the camera never compensates and nothing is drawn sideways */
@@ -3792,7 +3811,15 @@ function renderFrame(){
   camPan+=(camPanTarget-camPan)*0.14;
   if(Math.abs(camPanTarget-camPan)<0.05) camPan=camPanTarget;
   viewL=baseViewL+camPan;
-  if(renderFrame._w!==effW||renderFrame._h!==effH||renderFrame._r!==rotated||renderFrame._vl!==viewL){ renderFrame._w=effW; renderFrame._h=effH; renderFrame._r=rotated; renderFrame._vl=viewL; updateCamera(); }
+  /* split guards (the freeze fix): a SIZE change (viewport, rotation,
+     DPR) re-allocates the drawing buffer via updateRendererSize; a
+     VIEW change (camera pan / flight follow — viewL moves every
+     flight frame) only rebuilds the cheap ortho frustum. The old
+     single guard ran the buffer realloc on every view change. */
+  var sizeCh=renderFrame._w!==effW||renderFrame._h!==effH||renderFrame._r!==rotated||renderFrame._dpr!==DPR;
+  var viewCh=renderFrame._vl!==viewL||renderFrame._vt!==viewTop||renderFrame._vw!==visW||renderFrame._vh!==viewH;
+  if(sizeCh){ renderFrame._w=effW; renderFrame._h=effH; renderFrame._r=rotated; renderFrame._dpr=DPR; updateRendererSize(); }
+  if(sizeCh||viewCh){ renderFrame._vl=viewL; renderFrame._vt=viewTop; renderFrame._vw=visW; renderFrame._vh=viewH; updateCamera(); }
   // parallax: blurred layers drift slower than the playfield
   var panT=(bird && birdState==='flying') ? Math.min(56, Math.max(0,(bird.position.x-ANCHOR.x))*0.055) : (dragging?5:0);
   panCur3+=(panT-panCur3)*0.045;
@@ -3802,7 +3829,17 @@ function renderFrame(){
   // art toggles
   MAT3.wood.wireframe=MAT3.woodV.wireframe=MAT3.stone.wireframe=art.wire;
   var stitchOn=art.stitch;
-  scene.traverse(function(o){ if(o.userData && o.userData.stitches) o.userData.stitches.forEach(function(s){ s.visible=stitchOn; }); });
+  /* stitch visibility only changes when the art toggle flips (or a
+     new mesh is built): the old code walked the ENTIRE scene graph
+     on every frame just to re-apply the same visibility — pure
+     main-thread cost in the drag/flight path. Now the walk runs on
+     a toggle flip and once every 60 frames to catch freshly built
+     meshes (split minis, next-bird loads), which is visually
+     identical and ~free. */
+  renderFrame._fr=(renderFrame._fr||0)+1;
+  if(renderFrame._stitch!==stitchOn||renderFrame._fr%60===0){ renderFrame._stitch=stitchOn;
+    scene.traverse(function(o){ if(o.userData && o.userData.stitches) o.userData.stitches.forEach(function(s){ s.visible=stitchOn; }); });
+  }
   MAT3.feltRed.bumpScale=MAT3.feltGreen.bumpScale=art.felt?0.5:0; PIK_FELT_MATS.forEach(function(m){ m.bumpScale=art.felt?0.5:0; });
   if(sunLight) sunLight.castShadow=art.shadow;
   // bodies
