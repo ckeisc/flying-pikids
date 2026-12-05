@@ -1,0 +1,19 @@
+{
+  "name": "Flying Pikmin",
+  "short_name": "Flying Pikmin",
+  "description": "Flying Pikmin \u2014 chubby Pikmin plush slingshot game: fling Pikmin at Bulborbs across 50 levels.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#79b5dd",
+  "theme_color": "#79b5dd",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "256x256",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}
