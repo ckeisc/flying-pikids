@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  Flying Pikids — build v28 (2026-12-06).
+  Flying Pikids — build v29 (2026-12-07).
   BUNDLE REPORT (steer: cut boot size/load): before this build the file was
   1,033,720 bytes (gzip 283,551): inlined Matter.js 80,892 B, inlined Three.js
   r160 669,966 B, game script 264,783 B (incl. ~71,625 B of comments).
@@ -19,7 +19,7 @@
   Verified in a real Chrome render: Yellow Pikid -15 (45->30), wood block
   -15 (30->15), wood block -15 (15->0) — dead on the 3rd hit; all 50 levels
   spawn-stable, 0 console errors.
-  DAMAGE ADDENDUM (2026-12-05, screenshot: Bulborb tipped on its side at
+  DAMAGE ADDENDUM (2026-12-05, Joe screenshot: Bulborb tipped on its side at
   42/45 — damage flash played, ~3 HP lost): the pig-vs-block/ball branch
   plays its flash + particles on ANY contact, but its ceil(maxHp/3) floor
   only applied at relative speed >= 1.0, so a slow heavy block/boulder hit
@@ -32,7 +32,7 @@
   an enemy (block, ball or Pikid) now deals a floored ceil(maxHp/3) chunk
   through damagePig() every 24 sustained-contact steps, so the HP bar and
   the hit ticker update per chunk and a pinned enemy dies on the 3rd chunk.
-  FLASH LOOP (2026-12-05: tipped enemy's damage animation never stops):
+  FLASH LOOP (2026-12-05, Joe: tipped enemy's damage animation never stops):
   the pig squash/flash was re-triggered by contact alone — the collision
   branches set flashT + particles on ANY pig contact (even 0-damage ones,
   re-fired by sleep/wake pair churn under resting debris) and the crush
@@ -40,11 +40,11 @@
   the hit particles are set ONLY inside damagePig() — exactly once per
   damaging hit, 220 ms, then it stops; resting contact with no damage
   plays no animation at all.
-  HP DISPLAY (2026-12-05): enemy HP bars + the hit readout are OFF by
+  HP DISPLAY (2026-12-05, Joe): enemy HP bars + the hit readout are OFF by
   default (art.hp=false). Settings: Tuning panel -> Display toggle
   "Enemy HP bars + hit readout" (data-tog="hp") turns them on. Damage
   itself is unchanged by the toggle.
-  BOULDER 1-3 (2026-12-05: the 1-3 boulder breaks on impact and can
+  BOULDER 1-3 (2026-12-05, Joe: the 1-3 boulder breaks on impact and can
   never be rolled off the cliff): the earlier indestructible fix only
   covered mat='stone' balls, but 1-3 'Smiley Hill' defines its rolling
   boulder as Ball(742,GROUND_Y-99,22,'wood') — a WOOD ball with 120 HP,
@@ -55,7 +55,7 @@
   tap-drop impacts route through collisions) deals 0 to any ball.
   Boulders can still be pushed, knocked loose and rolled — they just
   never break.
-  SLOW FLIGHT (2026-12-05): Blue and Rock fly at 0.6x speed for more
+  SLOW FLIGHT (2026-12-05, Joe): Blue and Rock fly at 0.6x speed for more
   tap-ability time. Implemented as true time dilation so the arc is
   unchanged: launch velocity x0.6, per-step gravity compensation x0.36
   net in the main loop (until ability use or first impact), air drag
@@ -64,14 +64,14 @@
   falls at full gravity; Blue's split burst is computed from unscaled
   velocity so the three minis keep their full-speed fan.
   Red/Purple unchanged.
-  YELLOW REMOVED (2026-12-05): Yellow Pikid is out of the roster
+  YELLOW REMOVED (2026-12-05, Joe): Yellow Pikid is out of the roster
   entirely — every 'Y' in all 50 level queues became 'K' (Rock, with the
   tap-drop ability); BIRD_TYPES, QUEUE_KEYS, PIKID_TYPES, the Info
   gallery roster, the Yellow ear model branch, the dash ability and the
   yellow damage factors were removed; level texts that showcased Yellow
   or a 'dashing Chuck' (1-16, 1-18, 1-21, 3-6) now describe Rock.
   Roster is now Red, Blue, Purple, White, Rock.
-  WHITE REMOVED (2026-12-05): White Pikid is out of the roster
+  WHITE REMOVED (2026-12-05, Joe): White Pikid is out of the roster
   entirely — every 'W' was removed from all 50 level queues with no
   replacement, except where removal would leave a level with fewer
   than 3 Pikids, in which case that White became 'K' (Rock) instead,
@@ -83,7 +83,7 @@
   removed. Roster is now Red, Blue, Purple, Rock. Levels 2-14 'The
   Train' and 2-17 'Six Towers', whose texts showcased White's egg
   drop, now describe Rock's tap-drop.
-  FLOATING ENEMY FIX (2026-12-05: 1-18 — the box under a Bulborb was
+  FLOATING ENEMY FIX (2026-12-05, Joe: 1-18 — the box under a Bulborb was
   destroyed but the Bulborb hung in mid-air): root cause was the settler,
   not the watchdog. wakeUnsupportedBodies() already woke sleeping bodies
   with nothing underneath, but freezeSettledPigs() ran right after it in
@@ -98,7 +98,7 @@
   in every level; supported pigs still freeze exactly as before, so all
   50 levels start and stay stable. __psDebug.step() now also runs the
   watchdog per step, mirroring the main loop.
-  EARLY-FLING SNAP (2026-12-05): a freshly spawned Pikid visually
+  EARLY-FLING SNAP (2026-12-05, Joe): a freshly spawned Pikid visually
   drops 150 px into the UFO beam over 750 ms (birdSpawnT ease in the
   mesh sync); grabbing or releasing it mid-drop started the drag/fling
   from that raised, wrong position. Now the moment the player grabs the
@@ -107,7 +107,7 @@
   the Pikid sits exactly at the ready anchor and every drag and launch
   starts from the correct default spot. Untouched spawns still play
   the drop-in animation.
-  BIGGER EXPLOSIONS (2026-12-05: TNT and the Purple bomb felt weak
+  BIGGER EXPLOSIONS (2026-12-05, Joe: TNT and the Purple bomb felt weak
   and the effect subdued): TNT blast radius 125 -> 195, power 150 ->
   270; Purple boom radius 135 -> 210, power 175 -> 310. explodeAt
   knockback impulse x13 -> x21 with a stronger upward lift, stone blast
@@ -117,13 +117,13 @@
   particle sprite pool raised 56 -> 170), a full-screen radial flash
   (#boomFlash), a decaying screen shake applied to the scene in
   renderFrame, and a louder, longer boom sound (gain 0.30 -> 0.55).
-  PURPLE SLOW FLIGHT (2026-12-05): Purple joins Blue and Rock at
+  PURPLE SLOW FLIGHT (2026-12-05, Joe): Purple joins Blue and Rock at
   0.6x flight speed — same true time dilation (launch velocity x0.6,
   gravity compensation x0.36, air drag x0.6, aim dots simulated with
   the same constants), so its arc and landing point are unchanged and
   the player gets ~1.7x longer to tap the boom. Red is
   unchanged.
-  ROCK 20% BIGGER (2026-12-06): Rock Pikid scaled 1.2x everywhere
+  ROCK 20% BIGGER (2026-12-06, Joe): Rock Pikid scaled 1.2x everywhere
   it appears — physics radius 26 -> 31.2 (density unchanged, so the
   bigger body is naturally heavier), flight/sling mesh scale 1.12 ->
   1.344, waiting-pool scale 0.82 -> 0.984 for Rock only, queue chip
@@ -131,6 +131,15 @@
   rendered at 45.6x64.8 px (was 38x54). Proportions, faceted shape,
   purple flower and tiny limbs unchanged; Red, Blue and Purple sizes
   untouched.
+  PURPLE BOOM HALVED (2026-12-07, Joe): the bomb Pikid's explosion is
+  50% weaker — blast radius 210 -> 105, power 310 -> 155 (damage is
+  power x falloff, so damage halves too), and knockback halved via a
+  per-blast kb scale (0.5) on explodeAt: body impulse x21 and bird
+  impulse x11 are multiplied by kb, defaulting to 1. TNT is untouched
+  (radius 195, power 270, full knockback — its pendingBooms carry no
+  kb). Explosion visuals (spawnBoom burst, flash, shake, sound) are
+  unchanged; only the burst's positional spread follows the smaller
+  radius, since spawnBoom derives it from r.
 -->
 <html lang="en">
 <head>
@@ -301,7 +310,7 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:36px}
 <div id="drawer" data-panel="">
   <div class="card" id="panelVersion">
     <h3>Flying Pikids</h3>
-    <p><b id="gameVersion">Version v26</b> · Build 2026-12-05 — Roster: Red, Blue, Purple, Rock — Yellow and White are both removed. Rock takes Yellow’s place in every level queue, and White is simply removed — replaced by Rock only where a level would otherwise drop below three Pikids. Blue, Rock and Purple fly at 0.6× speed, giving more time for the tap ability (Blue split, Rock tap-drop, Purple boom). Every landed hit — including side-knock hits — costs a Bulborb at least a third of its HP, so three small hits kill, and the damage animation plays once per hit. The 1-3 boulder is unbreakable and can always be rolled off the cliff. Enemy HP display (bars + hit readout) is off by default — turn it on in Tuning → Display if you want it.</p>
+    <p><b id="gameVersion">Version v29</b> · Build 2026-12-07 — Roster: Red, Blue, Purple, Rock — Yellow and White are both removed. Purple’s boom is half strength (blast radius, damage and knockback all halved); TNT is unchanged. Rock takes Yellow’s place in every level queue, and White is simply removed — replaced by Rock only where a level would otherwise drop below three Pikids. Blue, Rock and Purple fly at 0.6× speed, giving more time for the tap ability (Blue split, Rock tap-drop, Purple boom). Every landed hit — including side-knock hits — costs a Bulborb at least a third of its HP, so three small hits kill, and the damage animation plays once per hit. The 1-3 boulder is unbreakable and can always be rolled off the cliff. Enemy HP display (bars + hit readout) is off by default — turn it on in Tuning → Display if you want it.</p>
   </div>
   <div class="card" id="panelStatus">
     <div class="stats">
@@ -374,7 +383,7 @@ var lockDone=false;function lockSucceeded(){lockDone=true;}
 function tryOrientationLock(){if(lockDone)return;if(!window.screen||!screen.orientation||!screen.orientation.lock)return;var attempt=null;try{attempt=screen.orientation.lock('landscape');}catch(e){attempt=null;}
 if(attempt&&attempt.then){attempt.then(lockSucceeded,function(){try{var fs=document.documentElement.requestFullscreen?document.documentElement.requestFullscreen():null;if(fs&&fs.then)fs.then(function(){var retry=null;try{retry=screen.orientation.lock('landscape');}catch(e){}
 if(retry&&retry.then)retry.then(lockSucceeded,function(){});},function(){});}catch(e){}});}}
-window.addEventListener('pointerup',tryOrientationLock);window.addEventListener('orientationchange',function(){setTimeout(resize,60);});window.addEventListener('resize',resize);resize();var GAME_VERSION='v28';var tune={gravity:1,power:1,bounce:0.15,damp:0.012,tough:1};var slingPullMax=115,slingVelScale=1;var art={felt:true,stitch:true,shadow:true,wire:false,traj:true,hp:false};function B(mat,x,y,w,h,ang){return{t:'block',mat:mat,x:x,y:y,w:w,h:h,ang:ang||0};}
+window.addEventListener('pointerup',tryOrientationLock);window.addEventListener('orientationchange',function(){setTimeout(resize,60);});window.addEventListener('resize',resize);resize();var GAME_VERSION='v29';var tune={gravity:1,power:1,bounce:0.15,damp:0.012,tough:1};var slingPullMax=115,slingVelScale=1;var art={felt:true,stitch:true,shadow:true,wire:false,traj:true,hp:false};function B(mat,x,y,w,h,ang){return{t:'block',mat:mat,x:x,y:y,w:w,h:h,ang:ang||0};}
 function P(x,y,size){return{t:'pig',x:x,y:y,size:size||'S'};}
 function Ball(x,y,r,mat){return{t:'ball',x:x,y:y,r:r,mat:mat||'wood'};}
 var U=12.8;function bU(mat,cx,base,w,h,ang){return B(mat,cx*U,GROUND_Y-(base+h/2)*U,Math.max(8,w*U),Math.max(8,h*U),ang);}
@@ -435,7 +444,7 @@ function watchExtra(b){extraBirds.push(b);var myLevel=cur,born=Date.now();var iv
 var sp=Math.hypot(b.velocity.x,b.velocity.y);var out=b.position.x>EXT_R+80||b.position.x<EXT_L-60||b.position.y>H+100;if(out||(Date.now()-born>2400&&sp<0.9)||Date.now()-born>9000){clearInterval(iv);if(b.plugin.onExpire)b.plugin.onExpire();if(!b.plugin.dead){b.plugin.dead=true;removeMesh(b);if(world)M.World.remove(world,b);}
 extraBirds=extraBirds.filter(function(x){return x!==b;});}},200);}
 function spawnBirdBody(typeKey,x,y,vx,vy){var b=makeBird(typeKey);M.Body.setPosition(b,{x:x,y:y});M.Body.setStatic(b,false);M.Sleeping.set(b,false);M.Body.setVelocity(b,{x:vx,y:vy});b.plugin.abilityUsed=true;b.plugin.mesh=birdMeshFor(typeKey);levelGroup.add(b.plugin.mesh);M.World.add(world,b);watchExtra(b);return b;}
-function explodeBirdNow(){if(!bird)return;pendingBooms.push({x:bird.position.x,y:bird.position.y,r:210,power:310});removeMesh(bird);M.World.remove(world,bird);bird=null;birdState='done';flightSeq++;nextBird();}
+function explodeBirdNow(){if(!bird)return;pendingBooms.push({x:bird.position.x,y:bird.position.y,r:105,power:155,kb:0.5});removeMesh(bird);M.World.remove(world,bird);bird=null;birdState='done';flightSeq++;nextBird();}
 var MINI_BLUE_R=13;var activeMinis=[];function spawnMiniBlueBody(x,y,vx,vy,spin){var r=MINI_BLUE_R;var b=M.Bodies.circle(x,y,r,{density:0.0017,friction:0.4,restitution:0.3,frictionAir:tune.damp});b.plugin={kind:'bird',r:r,btype:'blue',abilityUsed:true,miniBlue:'drop'};M.Body.setVelocity(b,{x:vx,y:vy});M.Body.setAngularVelocity(b,spin);b.plugin.mesh=makeMiniBlueGroup();levelGroup.add(b.plugin.mesh);M.World.add(world,b);activeMinis.push(b);watchExtra(b);return b;}
 function splitBlueIntoMinis(){var p={x:bird.position.x,y:bird.position.y},v={x:bird.velocity.x,y:bird.velocity.y};if(bird.plugin.slowFly){v.x/=0.6;v.y/=0.6;}var sp=Math.hypot(v.x,v.y),ang=Math.atan2(v.y,v.x);var burst=Math.min(sp*1.55+3.6,32);var perpX=-Math.sin(ang),perpY=Math.cos(ang);var fan=[-0.36,0,0.36],spins=[-0.30,0.10,0.32];removeMesh(bird);M.World.remove(world,bird);bird=null;flightSeq++;activeMinis=[];fan.forEach(function(off,i){var a=ang+off;var ox=p.x+perpX*(i-1)*17+Math.cos(ang)*6,oy=p.y+perpY*(i-1)*17+Math.sin(ang)*6;spawnMiniBlueBody(ox,oy,Math.cos(a)*burst,Math.sin(a)*burst,spins[i]);});spawnParticles(p.x,p.y,'#7fb2ff',10);spawnParticles(p.x,p.y,'#bfe0ff',8);spawnParticles(p.x,p.y,'#2b6fd4',8);sfx('pop');sfx('launch');log('Blue bursts into three identical Drop minis!');watchSplitTurn();}
 function watchSplitTurn(){var myLevel=cur;var iv=setInterval(function(){if(myLevel!==cur){clearInterval(iv);return;}
@@ -445,8 +454,8 @@ function useAbility(){if(!bird||birdState!=='flying'||bird.plugin.abilityUsed)re
 var boomShake=0;function flashBoom(){var el=document.getElementById('boomFlash');if(!el)return;el.style.transition='none';el.style.opacity='0.6';void el.offsetWidth;el.style.transition='opacity .55s ease-out';el.style.opacity='0';}
 function spawnBoom(x,y,r){var out=[];function bp(color,n,rMin,rMax,vMin,vMax,up){for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,v=vMin+Math.random()*(vMax-vMin);out.push({x:x+(Math.random()-0.5)*r*0.3,y:y+(Math.random()-0.5)*r*0.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(up||0),life:0.75+Math.random()*0.45,r:rMin+Math.random()*(rMax-rMin),color:color});}}
 bp('#fff6c9',9,13,24,0.3,1.8,0);bp('#ffd23c',10,9,16,1,3.4,0);bp('#ff9a3c',14,6,12,2,6.5,0);bp('#ff5722',10,5,10,2.5,7.5,0);bp('#6b5844',10,7,13,1,3.6,1.2);bp('#8d8578',8,6,11,0.8,3,1.6);bp('#ffd23c',9,2,3.6,5,11,0);bp('#3a2e22',7,2,4,4,9,0);particles=out.concat(particles);if(particles.length>240)particles.length=240;}
-function explodeAt(x,y,r,power){spawnBoom(x,y,r);flashBoom();boomShake=Math.min(30,boomShake+17);sfx('boom');bodies.slice().forEach(function(b){if(b.plugin.dead)return;var dx=b.position.x-x,dy=b.position.y-y,d=Math.hypot(dx,dy);var br=b.plugin.r||Math.max(b.plugin.w||0,b.plugin.h||0)*0.5||20;var f=1-d/(r+br);if(f<=0)return;M.Sleeping.set(b,false);var imp=f*21/Math.sqrt(Math.max(0.4,b.mass));M.Body.setVelocity(b,{x:b.velocity.x+(d>1?dx/d:0)*imp,y:b.velocity.y+(d>1?dy/d:-0.4)*imp-f*3.5});if(b.plugin.kind==='pig'){damagePig(b,power*f,'Blast');}
-else if(b.plugin.kind==='block'||b.plugin.kind==='ball'){var bdmg=b.plugin.kind==='ball'?0:power*f*(b.plugin.mat==='stone'?0.65:1);b.plugin.hp-=bdmg;score+=Math.round(bdmg);b.plugin.flashT=performance.now();if(b.plugin.hp<=0)destroyBody(b);}});[bird].concat(extraBirds).forEach(function(b){if(!b||b.plugin.dead||b.plugin.kind==='egg')return;var dx=b.position.x-x,dy=b.position.y-y,d=Math.hypot(dx,dy);if(d<r+40&&d>1){var imp=(1-d/(r+40))*11;M.Body.setVelocity(b,{x:b.velocity.x+dx/d*imp,y:b.velocity.y+dy/d*imp-2});}});}
+function explodeAt(x,y,r,power,kb){var kbs=(kb==null?1:kb);spawnBoom(x,y,r);flashBoom();boomShake=Math.min(30,boomShake+17);sfx('boom');bodies.slice().forEach(function(b){if(b.plugin.dead)return;var dx=b.position.x-x,dy=b.position.y-y,d=Math.hypot(dx,dy);var br=b.plugin.r||Math.max(b.plugin.w||0,b.plugin.h||0)*0.5||20;var f=1-d/(r+br);if(f<=0)return;M.Sleeping.set(b,false);var imp=f*21*kbs/Math.sqrt(Math.max(0.4,b.mass));M.Body.setVelocity(b,{x:b.velocity.x+(d>1?dx/d:0)*imp,y:b.velocity.y+(d>1?dy/d:-0.4)*imp-f*3.5*kbs});if(b.plugin.kind==='pig'){damagePig(b,power*f,'Blast');}
+else if(b.plugin.kind==='block'||b.plugin.kind==='ball'){var bdmg=b.plugin.kind==='ball'?0:power*f*(b.plugin.mat==='stone'?0.65:1);b.plugin.hp-=bdmg;score+=Math.round(bdmg);b.plugin.flashT=performance.now();if(b.plugin.hp<=0)destroyBody(b);}});[bird].concat(extraBirds).forEach(function(b){if(!b||b.plugin.dead||b.plugin.kind==='egg')return;var dx=b.position.x-x,dy=b.position.y-y,d=Math.hypot(dx,dy);if(d<r+40&&d>1){var imp=(1-d/(r+40))*11*kbs;M.Body.setVelocity(b,{x:b.velocity.x+dx/d*imp,y:b.velocity.y+dy/d*imp-2*kbs});}});}
 function logicalXY(e){var r=canvas.getBoundingClientRect();var px=e.clientX-r.left,py=e.clientY-r.top;if(rotated)return{x:py,y:cssW-px};return{x:px,y:py};}
 function toWorld(e){var l=logicalXY(e);return{x:viewL+l.x/effW*visW,y:viewTop+l.y/effH*viewH};}
 function capturePtr(e){try{canvas.setPointerCapture(e.pointerId);}catch(err){}activePtr=e.pointerId;}
@@ -690,7 +699,7 @@ if(!bodyHasSupport(b,all))M.Sleeping.set(b,false);});}
 var lastT=0,accMs=0;function loop(now){requestAnimationFrame(loop);if(!engine)return;if(now===undefined)now=0;if(!lastT)lastT=now;var dt=now-lastT;lastT=now;if(dt<0)dt=0;else if(dt>250)dt=250;accMs+=dt;var steps=0;while(accMs>=1000/60&&steps<12){M.Engine.update(engine,1000/60);if(bird&&birdState==='flying'&&bird.plugin.slowFly&&!bird.plugin.abilityUsed&&!bird.plugin.impacted&&!bird.plugin.dead){var bv=bird.velocity;M.Body.setVelocity(bird,{x:bv.x,y:bv.y-0.64*0.278*tune.gravity});}accMs-=1000/60;steps++;levelAgeSteps++;}
 if(steps===12)accMs=0;if(bird&&birdState==='ready'){var pos=dragging&&dragPos?clampDrag(dragPos):ANCHOR;M.Body.setPosition(bird,pos);M.Body.setVelocity(bird,{x:0,y:0});}
 particles=particles.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=0.25;p.life-=0.03;return p.life>0;});if(trajFade>0)trajFade=Math.max(0,trajFade-0.045);while(pendingBooms.length){var pb=pendingBooms.shift();if(pb.eggBody&&!pb.eggBody.plugin.dead){pb.eggBody.plugin.dead=true;removeMesh(pb.eggBody);M.World.remove(world,pb.eggBody);extraBirds=extraBirds.filter(function(x){return x!==pb.eggBody;});}
-explodeAt(pb.x,pb.y,pb.r,pb.power);}
+explodeAt(pb.x,pb.y,pb.r,pb.power,pb.kb);}
 if(bird&&birdState==='flying'&&bird.plugin.boomAt&&performance.now()>=bird.plugin.boomAt)explodeBirdNow();wakeUnsupportedBodies();crushPinnedPigs(steps);freezeSettledPigs();renderFrame();}
 function setStatus(s){document.getElementById('stStatus').textContent=s;}
 function updateUI(){var gv=document.getElementById('gameVersion');if(gv)gv.textContent='Version '+GAME_VERSION;var L=LEVELS[cur];document.getElementById('stScore').textContent=score.toLocaleString();document.getElementById('stTarget').textContent=starTarget(L).toLocaleString();var totalPigs=L.build().filter(function(d){return d.t==='pig';}).length;document.getElementById('stPigs').textContent=pigs.length+' / '+totalPigs;document.getElementById('stBirds').textContent=birdsLeft+' of '+birdsTotal;document.getElementById('lvlTitle').textContent='Level '+L.id+' — '+L.name;document.getElementById('lvlDesc').textContent=L.desc;document.getElementById('lvlSource').textContent='Pikid queue: '+queueLetters(L)+' · Enemies (Bulborbs): '+L.pigsLabel+' · 3★ '+starTarget(L).toLocaleString()+' (researched Angry Birds 3-star scores, lowered 30% — and a one-shot clear is always 3★).';var bq=document.getElementById('birdQueue');bq.innerHTML='';for(var i=0;i<birdsTotal;i++){var d=document.createElement('div');d.className='qbird t-'+(birdTypes[i]||'red')+(i<birdsTotal-birdsLeft?' used':'');d.title=pikName(birdTypes[i]||'red');bq.appendChild(d);}
@@ -719,6 +728,5 @@ else{drawer.setAttribute('data-panel',name);drawer.classList.add('open');if(!men
 document.getElementById('btnTune').addEventListener('click',function(){togglePanel('tune',this);});document.getElementById('btnInfo').addEventListener('click',function(){togglePanel('spec',this);});var btnSound=document.getElementById('btnSound');btnSound.addEventListener('click',function(){soundOn=!soundOn;btnSound.classList.toggle('off',!soundOn);btnSound.querySelectorAll('.swv').forEach(function(p){p.style.display=soundOn?'':'none';});if(soundOn)sfx('pop');});renderLevelBtns();var booted=false;window.__psDebug={version:GAME_VERSION,hitLog:function(){return hitLog.slice();},floatInfo:function(){return{pigs:pigs.map(function(p){return{x:Math.round(p.position.x*10)/10,y:Math.round(p.position.y*10)/10,minx:Math.round(p.bounds.min.x),miny:Math.round(p.bounds.min.y),maxx:Math.round(p.bounds.max.x),maxy:Math.round(p.bounds.max.y),sleeping:p.isSleeping,supported:bodyHasSupport(p),hp:Math.round(p.plugin.hp)};}),blocks:bodies.map(function(b){return{kind:b.plugin.kind,mat:b.plugin.mat||'',minx:Math.round(b.bounds.min.x),miny:Math.round(b.bounds.min.y),maxx:Math.round(b.bounds.max.x),maxy:Math.round(b.bounds.max.y)};})};},destroyBodyAt:function(i){var b=bodies[i];if(!b||b.plugin.dead)return false;destroyBody(b);return true;},freezeNow:function(){freezeSettledPigs();},loadLevel:loadLevel,step:function(n){for(var i=0;i<n;i++){M.Engine.update(engine,1000/60);levelAgeSteps++;wakeUnsupportedBodies();crushPinnedPigs(1);freezeSettledPigs();}},snap:function(){return{cur:cur,steps:levelAgeSteps,pigs:pigs.map(function(p){return{hp:Math.round(p.plugin.hp*10)/10,max:p.plugin.maxHp,x:Math.round(p.position.x*10)/10,y:Math.round(p.position.y*10)/10};}),blocks:bodies.map(function(b){return{k:b.plugin.kind,x:Math.round(b.position.x*10)/10,y:Math.round(b.position.y*10)/10,a:Math.round(b.angle*1000)/1000};})};}};function boot(){if(booted)return;booted=true;try{init3D();}catch(e){if(window.console)console.error('3D init failed',e);}
 loadLevel(0);loop();}
 if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',function(){setTimeout(boot,20);});else setTimeout(boot,20);})();</script>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
-</body>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script></body>
 </html>
