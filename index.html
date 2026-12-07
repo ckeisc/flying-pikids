@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  Flying Pikids — build v26 (2026-12-05).
+  Flying Pikids — build v28 (2026-12-06).
   BUNDLE REPORT (steer: cut boot size/load): before this build the file was
   1,033,720 bytes (gzip 283,551): inlined Matter.js 80,892 B, inlined Three.js
   r160 669,966 B, game script 264,783 B (incl. ~71,625 B of comments).
@@ -123,6 +123,14 @@
   the same constants), so its arc and landing point are unchanged and
   the player gets ~1.7x longer to tap the boom. Red is
   unchanged.
+  ROCK 20% BIGGER (2026-12-06, Joe): Rock Pikid scaled 1.2x everywhere
+  it appears — physics radius 26 -> 31.2 (density unchanged, so the
+  bigger body is naturally heavier), flight/sling mesh scale 1.12 ->
+  1.344, waiting-pool scale 0.82 -> 0.984 for Rock only, queue chip
+  .qbird.t-rock transform scale(1.2), and the Info gallery Rock figure
+  rendered at 45.6x64.8 px (was 38x54). Proportions, faceted shape,
+  purple flower and tiny limbs unchanged; Red, Blue and Purple sizes
+  untouched.
 -->
 <html lang="en">
 <head>
@@ -237,7 +245,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 .qbird.t-yellow::after{background:#ffffff;box-shadow:-5px 3px 0 -2px #ffffff,5px 3px 0 -2px #ffffff,0 5px 0 -2px #ffffff}
 .qbird.t-purple{background:#7d2a9e}
 .qbird.t-purple::after{background:#e5488c;box-shadow:-5px 3px 0 -2px #e5488c,5px 3px 0 -2px #e5488c,0 5px 0 -2px #e5488c}
-.qbird.t-rock{background:#46536a}
+.qbird.t-rock{background:#46536a;transform:scale(1.2)}
 .qbird.t-rock::after{background:#8a4fd0;box-shadow:-5px 3px 0 -2px #8a4fd0,5px 3px 0 -2px #8a4fd0,0 5px 0 -2px #8a4fd0}
 .qpig{width:22px;height:22px;border-radius:50%;background:#d84f26;position:relative}
 .qpig::after{content:"";position:absolute;left:50%;top:56%;width:9px;height:5px;border-bottom:2.5px solid #33511d;border-radius:50%;transform:translateX(-50%)}
@@ -366,7 +374,7 @@ var lockDone=false;function lockSucceeded(){lockDone=true;}
 function tryOrientationLock(){if(lockDone)return;if(!window.screen||!screen.orientation||!screen.orientation.lock)return;var attempt=null;try{attempt=screen.orientation.lock('landscape');}catch(e){attempt=null;}
 if(attempt&&attempt.then){attempt.then(lockSucceeded,function(){try{var fs=document.documentElement.requestFullscreen?document.documentElement.requestFullscreen():null;if(fs&&fs.then)fs.then(function(){var retry=null;try{retry=screen.orientation.lock('landscape');}catch(e){}
 if(retry&&retry.then)retry.then(lockSucceeded,function(){});},function(){});}catch(e){}});}}
-window.addEventListener('pointerup',tryOrientationLock);window.addEventListener('orientationchange',function(){setTimeout(resize,60);});window.addEventListener('resize',resize);resize();var GAME_VERSION='v27';var tune={gravity:1,power:1,bounce:0.15,damp:0.012,tough:1};var slingPullMax=115,slingVelScale=1;var art={felt:true,stitch:true,shadow:true,wire:false,traj:true,hp:false};function B(mat,x,y,w,h,ang){return{t:'block',mat:mat,x:x,y:y,w:w,h:h,ang:ang||0};}
+window.addEventListener('pointerup',tryOrientationLock);window.addEventListener('orientationchange',function(){setTimeout(resize,60);});window.addEventListener('resize',resize);resize();var GAME_VERSION='v28';var tune={gravity:1,power:1,bounce:0.15,damp:0.012,tough:1};var slingPullMax=115,slingVelScale=1;var art={felt:true,stitch:true,shadow:true,wire:false,traj:true,hp:false};function B(mat,x,y,w,h,ang){return{t:'block',mat:mat,x:x,y:y,w:w,h:h,ang:ang||0};}
 function P(x,y,size){return{t:'pig',x:x,y:y,size:size||'S'};}
 function Ball(x,y,r,mat){return{t:'ball',x:x,y:y,r:r,mat:mat||'wood'};}
 var U=12.8;function bU(mat,cx,base,w,h,ang){return B(mat,cx*U,GROUND_Y-(base+h/2)*U,Math.max(8,w*U),Math.max(8,h*U),ang);}
@@ -385,8 +393,8 @@ function makeBlock(def){var m=MATS[def.mat];var isGlass=def.mat==='glass';var b=
 function blockLeaning(b){var qa=Math.abs(((b.angle%(Math.PI/2))+Math.PI/2)%(Math.PI/2));if(Math.min(qa,Math.PI/2-qa)<=0.10)return false;var d=(b.angle-(b.plugin.spawnAng||0))%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;else if(d<-Math.PI)d+=Math.PI*2;return Math.abs(d)>0.10;}
 function makePig(def){var SIZES={S:{r:22,hp:45},M:{r:30,hp:80},L:{r:36,hp:130},C:{r:34,hp:170},F:{r:34,hp:150}};var s=SIZES[def.size]||SIZES.S;var b=M.Bodies.circle(def.x,def.y,s.r,{density:0.001,friction:0.8,frictionStatic:0.9,restitution:0.05});b.plugin={kind:'pig',size:def.size,r:s.r,hp:s.hp,maxHp:s.hp};return b;}
 function makeBall(def){var isStone=def.mat==='stone';var b=M.Bodies.circle(def.x,def.y,def.r,{density:isStone?0.0012:0.001,friction:0.25,frictionStatic:0.4,restitution:0.2});b.plugin={kind:'ball',mat:def.mat,r:def.r,hp:Infinity,maxHp:Infinity};return b;}
-var BIRD_TYPES={red:{r:24,density:0.0016},blue:{r:20,density:0.0011},purple:{r:27,density:0.0026},rock:{r:26,density:0.0034}};var QUEUE_KEYS={R:'red',B:'blue',L:'purple',K:'rock'};function pikName(key){var n=key;PIKID_TYPES.forEach(function(d){if(d.key===key)n=d.name;});return n;}
-function birdMeshFor(key){var g=makePikidGroup(key);if(key==='purple')g.scale.setScalar(1.18);else if(key==='blue')g.scale.setScalar(0.92);else if(key==='rock')g.scale.setScalar(1.12);return g;}
+var BIRD_TYPES={red:{r:24,density:0.0016},blue:{r:20,density:0.0011},purple:{r:27,density:0.0026},rock:{r:31.2,density:0.0034}};var QUEUE_KEYS={R:'red',B:'blue',L:'purple',K:'rock'};function pikName(key){var n=key;PIKID_TYPES.forEach(function(d){if(d.key===key)n=d.name;});return n;}
+function birdMeshFor(key){var g=makePikidGroup(key);if(key==='purple')g.scale.setScalar(1.18);else if(key==='blue')g.scale.setScalar(0.92);else if(key==='rock')g.scale.setScalar(1.344);return g;}
 function makeBird(typeKey){var bt=BIRD_TYPES[typeKey]||BIRD_TYPES.red;var b=M.Bodies.circle(ANCHOR.x,ANCHOR.y,bt.r,{density:bt.density,friction:0.4,restitution:0.25,frictionAir:(typeKey==='blue'||typeKey==='rock'||typeKey==='purple')?tune.damp*0.6:tune.damp});b.plugin={kind:'bird',r:bt.r,btype:typeKey||'red',abilityUsed:false,slowFly:(typeKey==='blue'||typeKey==='rock'||typeKey==='purple')};M.Body.setStatic(b,true);return b;}
 function loadLevel(idx){cur=idx;if(engine){M.Engine.clear(engine);M.World.clear(engine.world,false);}
 engine=M.Engine.create();world=engine.world;engine.gravity.y=tune.gravity;engine.enableSleeping=true;engine.positionIterations=10;engine.velocityIterations=8;bodies=[];pigs=[];particles=[];score=0;finished=false;var L=LEVELS[cur];birdTypes=(L.q||'RRR').split('').map(function(ch){return QUEUE_KEYS[ch]||'red';});birdsTotal=birdTypes.length;birdsLeft=birdTypes.length;birdUp=1;extraBirds=[];pendingBooms=[];levelAgeSteps=0;var segs=28,sw=W/segs;for(var i=0;i<segs;i++){var x0=i*sw,x1=(i+1)*sw,y0=groundHeightAt(x0+2),y1=groundHeightAt(x1-2);var midY=(y0+y1)/2,len=Math.sqrt(sw*sw+(y1-y0)*(y1-y0))+4;var g=M.Bodies.rectangle(x0+sw/2,midY+40,len,84,{isStatic:true,angle:Math.atan2(y1-y0,sw),friction:0.9});g.plugin={kind:'ground'};M.World.add(world,g);}
@@ -422,7 +430,7 @@ function afterLaunch(){birdState='flying';launchedAt=Date.now();var mySeq=++flig
 if(!bird){clearInterval(check);return;}
 var elapsed=Date.now()-launchedAt;var out=bird.position.x>EXT_R+60||bird.position.x<EXT_L-60||bird.position.y>H+80;var birdRest=Math.hypot(bird.velocity.x,bird.velocity.y)<0.55&&Math.abs(bird.angularVelocity)<0.045;if(out||elapsed>=10000||(elapsed>900&&birdRest&&worldSettled())){clearInterval(check);if(bird){removeMesh(bird);M.World.remove(world,bird);bird=null;}
 nextBird();}},200);}
-function refreshWaitingPool(){if(typeof scene==='undefined'||!scene)return;waitingPool.forEach(function(wg){scene.remove(wg);});waitingPool=birdTypes.slice(birdUp).map(function(key){var wg=makePikidGroup(key);wg.scale.setScalar(0.82);wg.visible=false;scene.add(wg);return wg;});}
+function refreshWaitingPool(){if(typeof scene==='undefined'||!scene)return;waitingPool.forEach(function(wg){scene.remove(wg);});waitingPool=birdTypes.slice(birdUp).map(function(key){var wg=makePikidGroup(key);wg.scale.setScalar(key==='rock'?0.984:0.82);wg.visible=false;scene.add(wg);return wg;});}
 function watchExtra(b){extraBirds.push(b);var myLevel=cur,born=Date.now();var iv=setInterval(function(){if(myLevel!==cur||b.plugin.dead){clearInterval(iv);return;}
 var sp=Math.hypot(b.velocity.x,b.velocity.y);var out=b.position.x>EXT_R+80||b.position.x<EXT_L-60||b.position.y>H+100;if(out||(Date.now()-born>2400&&sp<0.9)||Date.now()-born>9000){clearInterval(iv);if(b.plugin.onExpire)b.plugin.onExpire();if(!b.plugin.dead){b.plugin.dead=true;removeMesh(b);if(world)M.World.remove(world,b);}
 extraBirds=extraBirds.filter(function(x){return x!==b;});}},200);}
@@ -693,7 +701,7 @@ function renderLevelBtns(){var wrap=document.getElementById('levelBtns');wrap.in
 var dd=document.createElement('span');dd.className='lvl-drop';var L=LEVELS[cur];var btn=document.createElement('button');btn.className='lvl-drop-btn';btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');btn.title='Choose level — current: '+L.id+' '+L.name;var idS=document.createElement('span');idS.textContent=L.id;btn.appendChild(idS);var nmS=document.createElement('span');nmS.className='lname';nmS.textContent=L.name;btn.appendChild(nmS);if(completed[L.id]){var ck=document.createElement('span');ck.textContent='✓';btn.appendChild(ck);}
 var car=document.createElement('span');car.className='car';car.textContent='▾';btn.appendChild(car);var list=document.createElement('div');list.className='lvl-drop-list';list.setAttribute('role','listbox');list.setAttribute('aria-label','All levels');lvlDropList=list;LEVELS.forEach(function(Lv,i){var it=document.createElement('button');it.className='lvl-drop-item'+(i===cur?' active':'');it.setAttribute('role','option');it.setAttribute('aria-selected',i===cur?'true':'false');it.title='Level '+Lv.id+' — '+Lv.name;it.textContent=Lv.id+(completed[Lv.id]?' ✓':'');it.addEventListener('click',function(){loadLevel(i);renderLevelBtns();closeMenu();});list.appendChild(it);});btn.addEventListener('click',function(){var open=list.classList.toggle('open');btn.setAttribute('aria-expanded',open?'true':'false');if(open){var act=list.children[cur];if(act&&act.scrollIntoView)setTimeout(function(){try{act.scrollIntoView({block:'nearest'});}catch(e){}},0);}});dd.appendChild(btn);document.getElementById('ui').appendChild(list);wrap.appendChild(dd);}
 window.addEventListener('pointerdown',function(e){if(!lvlDropList||!lvlDropList.classList.contains('open'))return;var w=document.getElementById('levelBtns');if(w&&w.contains&&!w.contains(e.target)&&!(lvlDropList&&lvlDropList.contains(e.target)))closeLvlDrop();},true);(function buildPikGallery(){var host=document.getElementById('pikGallery');if(!host)return;var roster=[{name:'Red',body:'#cf3a24',petal:'#e5484d',pupil:'#191919'},{name:'Blue',body:'#2b6fd4',petal:'#fdfdf4',pupil:'#191919'},{name:'Purple',body:'#7d2a9e',petal:'#e5488c',pupil:'#191919'},{name:'Rock',body:'#83868d',petal:'#9a6fd0',pupil:'#191919'}];function fig(p){var petals='';for(var k=0;k<5;k++){var a=k/5*Math.PI*2,cx=31+Math.sin(a)*4.6,cy=7+Math.cos(a)*3.4;petals+='<ellipse cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" rx="3.4" ry="2.3" transform="rotate('+(a*57.3).toFixed(0)+' '+cx.toFixed(1)+' '+cy.toFixed(1)+')" fill="'+p.petal+'"/>';}
-return'<figure class="pik-card"><svg viewBox="0 0 48 66" aria-hidden="true">'
+return'<figure class="pik-card"><svg viewBox="0 0 48 66" aria-hidden="true"'+(p.name==='Rock'?' style="width:45.6px;height:64.8px"':'')+'>'
 +'<path d="M24 33 C 24 22, 26 15, 30 10" stroke="#3e7d3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
 +petals
 +'<circle cx="31" cy="7" r="2.5" fill="#58a83c"/>'
