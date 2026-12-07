@@ -19,7 +19,7 @@
   Verified in a real Chrome render: Yellow Pikid -15 (45->30), wood block
   -15 (30->15), wood block -15 (15->0) — dead on the 3rd hit; all 50 levels
   spawn-stable, 0 console errors.
-  DAMAGE ADDENDUM (2026-12-05, Joe screenshot: Bulborb tipped on its side at
+  DAMAGE ADDENDUM (2026-12-05, screenshot: Bulborb tipped on its side at
   42/45 — damage flash played, ~3 HP lost): the pig-vs-block/ball branch
   plays its flash + particles on ANY contact, but its ceil(maxHp/3) floor
   only applied at relative speed >= 1.0, so a slow heavy block/boulder hit
@@ -32,7 +32,7 @@
   an enemy (block, ball or Pikid) now deals a floored ceil(maxHp/3) chunk
   through damagePig() every 24 sustained-contact steps, so the HP bar and
   the hit ticker update per chunk and a pinned enemy dies on the 3rd chunk.
-  FLASH LOOP (2026-12-05, Joe: tipped enemy's damage animation never stops):
+  FLASH LOOP (2026-12-05: tipped enemy's damage animation never stops):
   the pig squash/flash was re-triggered by contact alone — the collision
   branches set flashT + particles on ANY pig contact (even 0-damage ones,
   re-fired by sleep/wake pair churn under resting debris) and the crush
@@ -40,11 +40,11 @@
   the hit particles are set ONLY inside damagePig() — exactly once per
   damaging hit, 220 ms, then it stops; resting contact with no damage
   plays no animation at all.
-  HP DISPLAY (2026-12-05, Joe): enemy HP bars + the hit readout are OFF by
+  HP DISPLAY (2026-12-05): enemy HP bars + the hit readout are OFF by
   default (art.hp=false). Settings: Tuning panel -> Display toggle
   "Enemy HP bars + hit readout" (data-tog="hp") turns them on. Damage
   itself is unchanged by the toggle.
-  BOULDER 1-3 (2026-12-05, Joe: the 1-3 boulder breaks on impact and can
+  BOULDER 1-3 (2026-12-05: the 1-3 boulder breaks on impact and can
   never be rolled off the cliff): the earlier indestructible fix only
   covered mat='stone' balls, but 1-3 'Smiley Hill' defines its rolling
   boulder as Ball(742,GROUND_Y-99,22,'wood') — a WOOD ball with 120 HP,
@@ -55,7 +55,7 @@
   tap-drop impacts route through collisions) deals 0 to any ball.
   Boulders can still be pushed, knocked loose and rolled — they just
   never break.
-  SLOW FLIGHT (2026-12-05, Joe): Blue and Rock fly at 0.6x speed for more
+  SLOW FLIGHT (2026-12-05): Blue and Rock fly at 0.6x speed for more
   tap-ability time. Implemented as true time dilation so the arc is
   unchanged: launch velocity x0.6, per-step gravity compensation x0.36
   net in the main loop (until ability use or first impact), air drag
@@ -64,14 +64,14 @@
   falls at full gravity; Blue's split burst is computed from unscaled
   velocity so the three minis keep their full-speed fan.
   Red/Purple unchanged.
-  YELLOW REMOVED (2026-12-05, Joe): Yellow Pikid is out of the roster
+  YELLOW REMOVED (2026-12-05): Yellow Pikid is out of the roster
   entirely — every 'Y' in all 50 level queues became 'K' (Rock, with the
   tap-drop ability); BIRD_TYPES, QUEUE_KEYS, PIKID_TYPES, the Info
   gallery roster, the Yellow ear model branch, the dash ability and the
   yellow damage factors were removed; level texts that showcased Yellow
   or a 'dashing Chuck' (1-16, 1-18, 1-21, 3-6) now describe Rock.
   Roster is now Red, Blue, Purple, White, Rock.
-  WHITE REMOVED (2026-12-05, Joe): White Pikid is out of the roster
+  WHITE REMOVED (2026-12-05): White Pikid is out of the roster
   entirely — every 'W' was removed from all 50 level queues with no
   replacement, except where removal would leave a level with fewer
   than 3 Pikids, in which case that White became 'K' (Rock) instead,
@@ -83,7 +83,7 @@
   removed. Roster is now Red, Blue, Purple, Rock. Levels 2-14 'The
   Train' and 2-17 'Six Towers', whose texts showcased White's egg
   drop, now describe Rock's tap-drop.
-  FLOATING ENEMY FIX (2026-12-05, Joe: 1-18 — the box under a Bulborb was
+  FLOATING ENEMY FIX (2026-12-05: 1-18 — the box under a Bulborb was
   destroyed but the Bulborb hung in mid-air): root cause was the settler,
   not the watchdog. wakeUnsupportedBodies() already woke sleeping bodies
   with nothing underneath, but freezeSettledPigs() ran right after it in
@@ -98,7 +98,7 @@
   in every level; supported pigs still freeze exactly as before, so all
   50 levels start and stay stable. __psDebug.step() now also runs the
   watchdog per step, mirroring the main loop.
-  EARLY-FLING SNAP (2026-12-05, Joe): a freshly spawned Pikid visually
+  EARLY-FLING SNAP (2026-12-05): a freshly spawned Pikid visually
   drops 150 px into the UFO beam over 750 ms (birdSpawnT ease in the
   mesh sync); grabbing or releasing it mid-drop started the drag/fling
   from that raised, wrong position. Now the moment the player grabs the
@@ -107,7 +107,7 @@
   the Pikid sits exactly at the ready anchor and every drag and launch
   starts from the correct default spot. Untouched spawns still play
   the drop-in animation.
-  BIGGER EXPLOSIONS (2026-12-05, Joe: TNT and the Purple bomb felt weak
+  BIGGER EXPLOSIONS (2026-12-05: TNT and the Purple bomb felt weak
   and the effect subdued): TNT blast radius 125 -> 195, power 150 ->
   270; Purple boom radius 135 -> 210, power 175 -> 310. explodeAt
   knockback impulse x13 -> x21 with a stronger upward lift, stone blast
@@ -117,13 +117,13 @@
   particle sprite pool raised 56 -> 170), a full-screen radial flash
   (#boomFlash), a decaying screen shake applied to the scene in
   renderFrame, and a louder, longer boom sound (gain 0.30 -> 0.55).
-  PURPLE SLOW FLIGHT (2026-12-05, Joe): Purple joins Blue and Rock at
+  PURPLE SLOW FLIGHT (2026-12-05): Purple joins Blue and Rock at
   0.6x flight speed — same true time dilation (launch velocity x0.6,
   gravity compensation x0.36, air drag x0.6, aim dots simulated with
   the same constants), so its arc and landing point are unchanged and
   the player gets ~1.7x longer to tap the boom. Red is
   unchanged.
-  ROCK 20% BIGGER (2026-12-06, Joe): Rock Pikid scaled 1.2x everywhere
+  ROCK 20% BIGGER (2026-12-06): Rock Pikid scaled 1.2x everywhere
   it appears — physics radius 26 -> 31.2 (density unchanged, so the
   bigger body is naturally heavier), flight/sling mesh scale 1.12 ->
   1.344, waiting-pool scale 0.82 -> 0.984 for Rock only, queue chip
